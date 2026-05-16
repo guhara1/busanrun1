@@ -214,6 +214,25 @@ def page(title: str, description: str, depth: int, canonical_path: str, body_htm
     return head(title, description, depth, canonical_path) + header_nav(depth) + body_html + footer(depth)
 
 
+def ad_slot(slot: str, region: str, capacity: int = 1, wrap: bool = True) -> str:
+    """광고 슬롯 자리. 실제 콘텐츠는 클라이언트 JS(ad-loader)가 채운다.
+
+    slot:     hero | mid | strip  — 시각적 크기/스타일
+    region:   main | <gu-slug> | <gu>/<dong>  — 노출 필터
+    capacity: 슬롯에 들어갈 최대 광고 수 (기본 1, 메인 mid는 3)
+    wrap:     True면 <section><container>로 감싼다(섹션 사이 삽입용).
+              False면 div만 반환(이미 컨테이너 안에 삽입할 때).
+    """
+    div = (
+        f'<div class="ad-slot ad-slot--{slot}" '
+        f'data-slot="{slot}" data-region="{region}" '
+        f'data-capacity="{capacity}" aria-label="광고 영역"></div>'
+    )
+    if not wrap:
+        return div
+    return f'<section class="ad-section"><div class="container">{div}</div></section>'
+
+
 # ---------- 페이지 빌더 ----------
 
 def build_index() -> None:
@@ -246,6 +265,8 @@ def build_index() -> None:
   </div>
 </section>
 
+{ad_slot("hero", "main", 1)}
+
 <section>
   <div class="container">
     <h2>인기 코스 안내 <small>5종 풀코스, 60·90·120분 선택 가능</small></h2>
@@ -259,6 +280,8 @@ def build_index() -> None:
     <div class="grid cols-3">{''.join(region_cards)}</div>
   </div>
 </section>
+
+{ad_slot("mid", "main", 3)}
 
 <section>
   <div class="container">
@@ -662,7 +685,11 @@ def build_district_pages() -> None:
     <div class="prose">
       <p>{intro}</p>
       <p>{r['blurb']}</p>
+    </div>
 
+    {ad_slot("mid", r['slug'], 1, wrap=False)}
+
+    <div class="prose">
       <h3>{r['name']} 동 선택</h3>
     </div>
     <div class="grid cols-3" style="margin-top:14px;">{''.join(dong_cards)}</div>
@@ -674,6 +701,8 @@ def build_district_pages() -> None:
       <thead><tr><th>코스</th><th>60분</th><th>90분</th><th>120분</th></tr></thead>
       <tbody>{course_table_rows}</tbody>
     </table>
+
+    {ad_slot("strip", r['slug'], 1, wrap=False)}
 
     <div class="prose" style="margin-top:24px;">
       <p>{outro}</p>
@@ -749,7 +778,11 @@ def build_dong_page(district: dict, dong: dict, di: int) -> None:
         <div class="item"><b>대표 랜드마크</b><span>{', '.join(landmarks[:2])}</span></div>
         <div class="item"><b>인근 숙소</b><span>{', '.join(lodging[:2])}</span></div>
       </div>
+    </div>
 
+    {ad_slot("strip", f"{district['slug']}/{dong['slug']}", 1, wrap=False)}
+
+    <div class="prose">
       <h3>{dong['name']} 추천 코스</h3>
     </div>
     <div class="grid cols-3" style="margin-top:12px;">{course_cards}</div>

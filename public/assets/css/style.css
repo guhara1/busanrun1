@@ -218,6 +218,19 @@ a.card:hover { border-color: var(--color-accent); text-decoration: none; }
 @media (max-width: 720px) { .region-list { columns: 2; } }
 @media (max-width: 460px) { .region-list { columns: 1; } }
 
+/* 광고 슬롯 — 빈 자리에는 min-height만 잡혀있고, JS(ad-loader)가 콘텐츠를 주입한다 */
+.ad-section { padding: 0; }
+.ad-slot {
+  display: block;
+  margin: 32px 0;
+  min-height: 100px;
+  border-radius: var(--radius);
+}
+.ad-slot--hero  { min-height: 200px; }
+.ad-slot--mid   { min-height: 240px; }
+.ad-slot--strip { min-height: 110px; }
+/* 광고 카드 실제 스타일은 3단계 ad-loader에서 정의 */
+
 .sticky-cta {
   display: none;
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 80;
