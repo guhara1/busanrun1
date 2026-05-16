@@ -1,7 +1,7 @@
 {
   "config": {
-    "owner_telegram": "https://t.me/busandalligi_owner",
-    "owner_telegram_handle": "@busandalligi_owner",
+    "owner_telegram": "https://t.me/busandalligi",
+    "owner_telegram_handle": "@busandalligi",
     "placeholder_title": "이 자리에 광고를 게재하세요",
     "placeholder_subtitle": "텔레그램으로 문의 주시면 자세히 안내드립니다",
     "slot_capacity": {

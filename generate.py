@@ -111,6 +111,7 @@ def head(title: str, description: str, depth: int, canonical_path: str) -> str:
 <meta property="og:site_name" content="{BRAND['name']}" />
 <meta name="ads-data-url" content="{root}data/ads.json" />
 <link rel="stylesheet" href="{root}assets/css/style.css" />
+<script>window.CONTACT_API_URL = "/contact";</script>
 </head>
 <body>
 <div class="topbar">

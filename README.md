@@ -54,10 +54,40 @@ python3 generate.py
 
 ## 배포
 
-`main`(또는 `claude/busan-district-pages-AVZxg`) 푸시 시 GitHub Actions가
-자동으로 `python3 generate.py`를 돌려 `public/`을 GitHub Pages에 게시합니다.
+### Cloudflare Pages (현재 운영)
 
-GitHub 저장소 → Settings → Pages → Source를 **"GitHub Actions"**로 설정하세요.
+GitHub 리포지토리에 연결된 Cloudflare Pages 프로젝트(`busanrun1`)가
+푸시될 때마다 자동 빌드·배포합니다. 정적 사이트(`public/`)와
+서버리스 함수(`functions/contact.js`)를 한 도메인에서 같이 서빙합니다.
+
+**Cloudflare Pages 빌드 설정** (Settings → Build):
+
+| 항목 | 값 |
+|---|---|
+| Build command | `python3 generate.py` |
+| Build output directory | `public` |
+| Root directory | `/` (기본) |
+
+**환경 변수 / Secrets** (Settings → Variables and Secrets,
+모두 "암호" 유형):
+
+| 이름 | 용도 |
+|---|---|
+| `TELEGRAM_BOT_TOKEN_1` | 봇1 토큰 |
+| `TELEGRAM_CHAT_ID_1`   | 사장1 chat_id |
+| `TELEGRAM_BOT_TOKEN_2` | 봇2 토큰 |
+| `TELEGRAM_CHAT_ID_2`   | 사장2 chat_id |
+
+### Pages Functions
+
+- `functions/contact.js` → `POST /contact` 엔드포인트
+- 광고 문의 폼이 같은 도메인의 `/contact`로 POST → 두 사장님 텔레그램 동시 알림
+- 같은 origin이라 CORS 불필요
+
+### GitHub Pages (백업)
+
+`.github/workflows/pages.yml`로 GitHub Pages에도 동일하게 배포 가능.
+주 운영은 Cloudflare Pages로 가고, GitHub Pages는 백업/이중화 용도.
 
 ## 변경 가이드
 
