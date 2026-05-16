@@ -73,7 +73,7 @@ GitHub 저장소 → Settings → Pages → Source를 **"GitHub Actions"**로 �
 - [x] 푸터 사업자 정보(상호·대표자·번호·주소) 고정 노출
 - [x] 개인정보처리방침 / 이용약관 페이지
 - [x] sitemap.xml, robots.txt 자동 생성
-- [x] 전화번호 `tel:` 링크 및 카카오톡 ID 노출
+- [x] 전화번호 `tel:` 링크 및 텔레그램 핸들 노출
 - [ ] HTTPS 강제 (호스팅 설정)
 - [ ] 동별 실사 사진(저작권 보유분) 추가
 

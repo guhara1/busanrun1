@@ -103,7 +103,7 @@ def head(title: str, description: str, depth: int, canonical_path: str) -> str:
 <div class="topbar">
   24시간 전화 상담 ·
   <a href="tel:{BRAND['phone_tel']}">{BRAND['phone_display']}</a> ·
-  카카오톡 <a href="#kakao">{BRAND['kakao']}</a>
+  텔레그램 <a href="{BRAND['telegram_url']}" target="_blank" rel="noopener">{BRAND['telegram_handle']}</a>
 </div>
 """
 
@@ -159,7 +159,7 @@ def footer(depth: int) -> str:
         <h4>{BRAND['name']}</h4>
         <p>{BRAND['tagline']}</p>
         <p style="margin-top:10px;">전화 <a href="tel:{BRAND['phone_tel']}">{BRAND['phone_display']}</a><br/>
-        카카오톡 ID <b>{BRAND['kakao']}</b></p>
+        텔레그램 <a href="{BRAND['telegram_url']}" target="_blank" rel="noopener">{BRAND['telegram_handle']}</a></p>
       </div>
       <div>
         <h4>주요 메뉴</h4>
@@ -201,7 +201,7 @@ def footer(depth: int) -> str:
 
 <div class="sticky-cta">
   <a class="tel" href="tel:{BRAND['phone_tel']}">📞 전화 {BRAND['phone_display']}</a>
-  <a class="kakao" href="#kakao">💬 카카오톡 상담</a>
+  <a class="telegram" href="{BRAND['telegram_url']}" target="_blank" rel="noopener">✈ 텔레그램 상담</a>
 </div>
 
 <script src="{root}assets/js/main.js" defer></script>
@@ -240,7 +240,7 @@ def build_index() -> None:
     <p class="lead">{BRAND['tagline']}<br/>해운대·서면·광안리·기장까지 평균 30분 내 도착. 자격을 갖춘 관리사가 직접 방문합니다.</p>
     <div class="hero-actions">
       <a class="btn primary" href="tel:{BRAND['phone_tel']}">📞 {BRAND['phone_display']}</a>
-      <a class="btn kakao" href="#kakao">💬 카카오톡 상담</a>
+      <a class="btn telegram" href="{BRAND['telegram_url']}" target="_blank" rel="noopener">✈ 텔레그램 상담</a>
       <a class="btn" href="area/busan/index.html">지역 선택하기</a>
     </div>
   </div>
@@ -266,7 +266,7 @@ def build_index() -> None:
     <div class="grid cols-3">
       <div class="card"><h3>실명 관리사</h3><p>모든 관리사는 국가공인 마사지 또는 스파테라피스트 자격을 보유하며, 경력연수와 닉네임을 명확히 공개합니다.</p></div>
       <div class="card"><h3>투명한 요금</h3><p>홈페이지에 표시된 금액 외 추가 청구가 없습니다. 결제 전 코스·시간·금액을 다시 한 번 안내드립니다.</p></div>
-      <div class="card"><h3>안심 예약</h3><p>실제 후기와 사업자등록정보, 개인정보처리방침을 공개합니다. 카카오톡·전화 모두 24시간 응대합니다.</p></div>
+      <div class="card"><h3>안심 예약</h3><p>실제 후기와 사업자등록정보, 개인정보처리방침을 공개합니다. 텔레그램·전화 모두 24시간 응대합니다.</p></div>
     </div>
   </div>
 </section>
@@ -299,7 +299,7 @@ def build_about() -> None:
         <div class="item"><b>사업자등록번호</b><span>{BRAND['business_no']}</span></div>
         <div class="item"><b>주소</b><span>{BRAND['address']}</span></div>
         <div class="item"><b>대표 전화</b><span><a href="tel:{BRAND['phone_tel']}">{BRAND['phone_display']}</a></span></div>
-        <div class="item"><b>카카오톡</b><span>{BRAND['kakao']}</span></div>
+        <div class="item"><b>텔레그램</b><span><a href="{BRAND['telegram_url']}" target="_blank" rel="noopener">{BRAND['telegram_handle']}</a></span></div>
       </div>
 
       <h3>관리사 채용 기준</h3>
@@ -313,7 +313,7 @@ def build_about() -> None:
       <h3>운영 원칙</h3>
       <ul>
         <li>표시 가격 외 추가 비용 없음 — 예약 시 코스·시간·금액을 재확인</li>
-        <li>예약 후 도착 시간 카카오톡으로 실시간 안내</li>
+        <li>예약 후 도착 시간 텔레그램으로 실시간 안내</li>
         <li>고객 정보는 「개인정보처리방침」에 따라 암호화 보관, 1개월 후 자동 파기</li>
       </ul>
     </div>
@@ -344,7 +344,7 @@ def build_services() -> None:
     <div class="prose" style="margin-top:32px;">
       <h3>이용 흐름</h3>
       <ol>
-        <li><b>상담</b> — 전화 또는 카카오톡으로 코스·시간·지역을 알려주세요.</li>
+        <li><b>상담</b> — 전화 또는 텔레그램으로 코스·시간·지역을 알려주세요.</li>
         <li><b>매칭</b> — 가까운 관리사를 배정해 도착 예정시간을 안내합니다.</li>
         <li><b>도착·서비스</b> — 평균 30분 내 호텔/오피스텔/펜션 방문.</li>
         <li><b>결제</b> — 서비스 종료 후 현금 또는 계좌이체로 결제.</li>
@@ -459,7 +459,7 @@ def build_booking() -> None:
     <p class="crumbs"><a href="index.html">홈</a> &raquo; 예약/문의</p>
     <h1>예약 / 문의</h1>
     <div class="prose">
-      <p>전화 또는 카카오톡으로 24시간 상담 가능합니다. 출장 가능 지역과 도착 예정시간을 즉시 안내드립니다.</p>
+      <p>전화 또는 텔레그램으로 24시간 상담 가능합니다. 출장 가능 지역과 도착 예정시간을 즉시 안내드립니다.</p>
     </div>
 
     <div class="grid cols-2" style="margin-top:20px;">
@@ -468,10 +468,10 @@ def build_booking() -> None:
         <p style="font-size:22px;color:var(--color-accent);font-weight:800;margin-top:6px;">{BRAND['phone_display']}</p>
         <p>24시간 대기 · 평균 응답 10초</p>
       </a>
-      <a class="card" href="#kakao" id="kakao">
-        <h3>💬 카카오톡</h3>
-        <p style="font-size:22px;color:var(--color-accent-2);font-weight:800;margin-top:6px;">ID {BRAND['kakao']}</p>
-        <p>친구추가 후 메시지 주세요. 빠른 견적 안내.</p>
+      <a class="card" href="{BRAND['telegram_url']}" target="_blank" rel="noopener">
+        <h3>✈ 텔레그램</h3>
+        <p style="font-size:22px;color:var(--color-accent-2);font-weight:800;margin-top:6px;">{BRAND['telegram_handle']}</p>
+        <p>메시지 주시면 빠른 견적과 도착 예정시간을 안내드립니다.</p>
       </a>
     </div>
 
@@ -491,7 +491,7 @@ def build_booking() -> None:
 """
     write(OUT / "booking.html",
           page("예약/문의",
-               f"전화 {BRAND['phone_display']} 또는 카카오톡 {BRAND['kakao']}로 24시간 예약. 부산 전 지역 평균 30분 도착.",
+               f"전화 {BRAND['phone_display']} 또는 텔레그램 {BRAND['telegram_handle']}으로 24시간 예약. 부산 전 지역 평균 30분 도착.",
                0, "/booking.html", body))
 
 
@@ -534,7 +534,7 @@ def build_legal_pages() -> None:
     <h1>개인정보처리방침</h1>
     <div class="prose">
       <h3>1. 수집 항목</h3>
-      <p>예약을 위한 휴대전화번호, 방문 주소(또는 호텔명·객실번호), 카카오톡 ID.</p>
+      <p>예약을 위한 휴대전화번호, 방문 주소(또는 호텔명·객실번호), 텔레그램 ID.</p>
       <h3>2. 수집 목적</h3>
       <p>출장 예약 응대 및 관리사 안내, 서비스 품질 관리.</p>
       <h3>3. 보관 기간</h3>
@@ -542,7 +542,7 @@ def build_legal_pages() -> None:
       <h3>4. 제3자 제공</h3>
       <p>법적 의무를 제외하고는 어떠한 제3자에게도 제공하지 않습니다.</p>
       <h3>5. 이용자 권리</h3>
-      <p>대표 전화 또는 카카오톡을 통해 즉시 삭제·열람·정정을 요청하실 수 있습니다.</p>
+      <p>대표 전화 또는 텔레그램을 통해 즉시 삭제·열람·정정을 요청하실 수 있습니다.</p>
     </div>
   </div>
 </section>
@@ -625,7 +625,7 @@ def district_phrasing(district: dict, idx: int) -> tuple[str, str]:
         f"호텔, 오피스텔, 펜션 어디든 — {district['name']} 안에서는 {BRAND['name']}의 출장 응대 시간이 가장 빠릅니다.",
     ]
     outros = [
-        f"{district['name']} 출장 예약은 24시간 전화 {BRAND['phone_display']} 또는 카카오톡 {BRAND['kakao']}로 가능합니다.",
+        f"{district['name']} 출장 예약은 24시간 전화 {BRAND['phone_display']} 또는 텔레그램 {BRAND['telegram_handle']}으로 가능합니다.",
         f"{district['name']} 내 어느 동이든 도착 시간을 사전에 안내드리니, 편하게 문의 주세요.",
         f"{district['name']} 모든 동에서 출장비는 무료입니다. 정찰 요금만 결제하시면 됩니다.",
     ]
@@ -679,7 +679,7 @@ def build_district_pages() -> None:
       <p>{outro}</p>
       <p>
         <a class="btn primary" href="tel:{BRAND['phone_tel']}">📞 {BRAND['phone_display']}</a>
-        <a class="btn kakao" href="../../../booking.html">💬 예약/문의</a>
+        <a class="btn telegram" href="../../../booking.html">💬 예약/문의</a>
       </p>
     </div>
   </div>
@@ -769,10 +769,10 @@ def build_dong_page(district: dict, dong: dict, di: int) -> None:
       </ul>
 
       <h3>{dong['name']} 출장 예약</h3>
-      <p>전화 또는 카카오톡 모두 24시간 응대합니다. {dong['name']} 정확한 주소(호텔명/객실번호 또는 동·호수)를 알려주시면 도착 예정시간을 즉시 안내드립니다.</p>
+      <p>전화 또는 텔레그램 모두 24시간 응대합니다. {dong['name']} 정확한 주소(호텔명/객실번호 또는 동·호수)를 알려주시면 도착 예정시간을 즉시 안내드립니다.</p>
       <p>
         <a class="btn primary" href="tel:{BRAND['phone_tel']}">📞 {BRAND['phone_display']}</a>
-        <a class="btn kakao" href="../../../../booking.html">💬 예약/문의 페이지</a>
+        <a class="btn telegram" href="../../../../booking.html">💬 예약/문의 페이지</a>
       </p>
     </div>
   </div>

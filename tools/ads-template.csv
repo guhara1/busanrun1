@@ -1,0 +1,6 @@
+id,advertiser_name,region,slot,start_date,end_date,image_url,title,event_badge,event_color,contact_telegram,contact_phone,priority,status,amount,memo
+AD-2026-001,센텀스파,main,hero,2026-05-01,2026-06-30,/assets/img/ads/placeholder-hero.svg,센텀스파 24시간 출장 마사지,신규 30% 할인,#ff4f6d,https://t.me/centumspa_biz,051-123-4567,1,active,800000,월 80만원 · 6월 30일 만료
+AD-2026-002,마린시티힐링,haeundae-gu,mid,2026-05-10,2026-08-10,/assets/img/ads/placeholder-mid.svg,마린시티 즉시 출장 케어,첫방문 2만원 할인,#ffd166,https://t.me/marinhealing,010-2222-3333,2,active,500000,분기 결제 / 8월 10일 만료
+AD-2026-003,서면프리미엄,busanjin-gu/bujeon-dong,strip,2026-05-15,2026-05-31,/assets/img/ads/placeholder-strip.svg,서면 부전동 프리미엄 케어,,,https://t.me/seomyeon_p,,3,active,150000,단기 캠페인 (2주)
+AD-2026-004,광안리오션,suyeong-gu/gwangan-dong,strip,2026-06-01,2026-08-31,/assets/img/ads/placeholder-strip.svg,광안리 오션뷰 호텔 출장,여름 한정,#48d597,https://t.me/gwanganocean,051-555-6789,1,pending,300000,7월 캠페인 / 6월 1일 자동 활성화 예정
+AD-2026-005,서면올나잇,main,mid,2026-04-01,2026-04-30,/assets/img/ads/placeholder-mid.svg,서면 24시간 케어,,,https://t.me/seomyeon_allnight,,5,expired,200000,4월 종료 / 재계약 미진행

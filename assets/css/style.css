@@ -115,7 +115,7 @@ a:hover { text-decoration: underline; }
   color: var(--color-text);
 }
 .btn.primary { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
-.btn.kakao { background: #ffe812; border-color: #ffe812; color: #1d1d1d; }
+.btn.telegram { background: #229ED9; border-color: #229ED9; color: #fff; }
 .btn:hover { text-decoration: none; filter: brightness(1.05); }
 
 section { padding: 56px 0; }
@@ -228,7 +228,7 @@ a.card:hover { border-color: var(--color-accent); text-decoration: none; }
 }
 .sticky-cta a { flex: 1; text-align: center; padding: 12px; border-radius: 8px; font-weight: 800; }
 .sticky-cta .tel { background: var(--color-accent); color: #fff; }
-.sticky-cta .kakao { background: #ffe812; color: #1d1d1d; }
+.sticky-cta .telegram { background: #229ED9; color: #fff; }
 @media (max-width: 720px) { .sticky-cta { display: flex; } body { padding-bottom: 72px; } }
 
 .faq details {
