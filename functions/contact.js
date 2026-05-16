@@ -147,27 +147,25 @@ export async function onRequestPost(context) {
   );
 }
 
-// 다른 메서드는 거부 (GET, PUT, DELETE 등)
-export function onRequest(context) {
-  if (context.request.method === "OPTIONS") {
-    // 같은 origin이라 preflight 거의 발생 안 하지만 안전망
-    const origin = context.request.headers.get("Origin") || "";
-    const host = new URL(context.request.url).host;
-    const sameOrigin = !origin || tryHost(origin) === host;
-    return new Response(null, {
-      status: sameOrigin ? 204 : 403,
-      headers: sameOrigin
-        ? {
-            "Access-Control-Allow-Origin": origin || "*",
-            "Access-Control-Allow-Methods": "POST",
-            "Access-Control-Allow-Headers": "Content-Type",
-            "Access-Control-Max-Age": "86400",
-          }
-        : {},
-    });
-  }
-  return json({ ok: false, error: "method_not_allowed" }, 405);
+// OPTIONS preflight (같은 origin이라 거의 발생 안 하지만 안전망)
+export function onRequestOptions(context) {
+  const origin = context.request.headers.get("Origin") || "";
+  const host = new URL(context.request.url).host;
+  const sameOrigin = !origin || tryHost(origin) === host;
+  return new Response(null, {
+    status: sameOrigin ? 204 : 403,
+    headers: sameOrigin
+      ? {
+          "Access-Control-Allow-Origin": origin || "*",
+          "Access-Control-Allow-Methods": "POST",
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Access-Control-Max-Age": "86400",
+        }
+      : {},
+  });
 }
+
+// GET/PUT/DELETE 등은 Cloudflare 런타임이 자동으로 405 반환
 
 /* ───────────────── 헬퍼 ───────────────── */
 
