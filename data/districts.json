@@ -1,0 +1,247 @@
+{
+  "brand": {
+    "name": "부산달리기",
+    "phone_display": "0508-202-4742",
+    "phone_tel": "+82508-202-4742",
+    "kakao": "busandalligi",
+    "tagline": "부산 전 지역 24시간 출장 마사지 — 스웨디시 · 타이 · 아로마 · 스포츠 · 림프",
+    "business_no": "000-00-00000",
+    "ceo": "홍길동",
+    "address": "부산광역시 부산진구 부전동 (대표 사무실)"
+  },
+  "regions": [
+    {
+      "slug": "jung-gu",
+      "name": "중구",
+      "group": "원도심권",
+      "blurb": "광복로·남포동·자갈치시장을 끼고 있는 부산의 옛 도심. 호텔과 게스트하우스가 밀집해 출장 의뢰가 많은 핵심 상권입니다.",
+      "dongs": [
+        {"slug": "jungang-dong",   "name": "중앙동",   "landmarks": ["부산우체국", "중앙동 지하상가", "부산항 연안여객터미널"], "lodging": ["코모도호텔", "베스트웨스턴 부산"], "minutes_from_seomyeon": 12},
+        {"slug": "donggwang-dong", "name": "동광동",   "landmarks": ["용두산공원", "부산타워"], "lodging": ["호텔포레 더 스파", "스테이호텔"], "minutes_from_seomyeon": 13},
+        {"slug": "daecheong-dong", "name": "대청동",   "landmarks": ["부산근대역사관", "40계단", "가톨릭센터"], "lodging": ["엘시티 게스트하우스", "남포동 캡슐호텔"], "minutes_from_seomyeon": 14},
+        {"slug": "bosu-dong",      "name": "보수동",   "landmarks": ["보수동 책방골목", "보수산"], "lodging": ["호텔 일루아", "부산역 인근 모텔"], "minutes_from_seomyeon": 15},
+        {"slug": "bupyeong-dong",  "name": "부평동",   "landmarks": ["부평깡통시장", "부평족발골목"], "lodging": ["스테이드 호텔", "토요코인 부산중앙역"], "minutes_from_seomyeon": 14},
+        {"slug": "gwangbok-dong",  "name": "광복동",   "landmarks": ["광복로 패션거리", "BIFF광장", "롯데백화점 광복점"], "lodging": ["호텔 1", "호텔 포레 더 파크"], "minutes_from_seomyeon": 12},
+        {"slug": "nampo-dong",     "name": "남포동",   "landmarks": ["자갈치시장", "남포동 영화의거리", "용두산공원"], "lodging": ["크라운호텔", "코모도호텔"], "minutes_from_seomyeon": 13},
+        {"slug": "yeongju-dong",   "name": "영주동",   "landmarks": ["부산터널", "민주공원", "중앙공원"], "lodging": ["호텔 일루아", "부산역 게스트하우스"], "minutes_from_seomyeon": 10}
+      ]
+    },
+    {
+      "slug": "seo-gu",
+      "name": "서구",
+      "group": "원도심권",
+      "blurb": "송도해수욕장과 대학가가 어우러진 지역. 가족 단위 여행객과 비즈니스 출장 손님의 호텔·리조트 출장 요청이 꾸준합니다.",
+      "dongs": [
+        {"slug": "dongdaesin-dong", "name": "동대신동", "landmarks": ["부산대학병원", "구덕운동장"], "lodging": ["부산대병원 인근 모텔"], "minutes_from_seomyeon": 18},
+        {"slug": "seodaesin-dong",  "name": "서대신동", "landmarks": ["구덕산", "꽃마을"], "lodging": ["서대신역 인근 비즈니스호텔"], "minutes_from_seomyeon": 20},
+        {"slug": "bumin-dong",      "name": "부민동",   "landmarks": ["임시수도기념관", "동아대학교 부민캠퍼스"], "lodging": ["부민동 게스트하우스"], "minutes_from_seomyeon": 16},
+        {"slug": "ami-dong",        "name": "아미동",   "landmarks": ["비석문화마을", "아미산 전망대"], "lodging": ["감천 인근 게스트하우스"], "minutes_from_seomyeon": 19},
+        {"slug": "chojang-dong",    "name": "초장동",   "landmarks": ["남부민방파제", "산복도로"], "lodging": ["남포동 인근 호텔"], "minutes_from_seomyeon": 16},
+        {"slug": "chungmu-dong",    "name": "충무동",   "landmarks": ["충무동 새벽시장", "자갈치시장"], "lodging": ["남포동 호텔"], "minutes_from_seomyeon": 14},
+        {"slug": "nambumin-dong",   "name": "남부민동", "landmarks": ["남부민항", "송도해상케이블카 승강장 인근"], "lodging": ["송도 베이호텔"], "minutes_from_seomyeon": 17},
+        {"slug": "amnam-dong",      "name": "암남동",   "landmarks": ["송도해수욕장", "송도해상케이블카", "송도구름산책로"], "lodging": ["송도베이호텔", "호텔 W"], "minutes_from_seomyeon": 22}
+      ]
+    },
+    {
+      "slug": "dong-gu",
+      "name": "동구",
+      "group": "원도심권",
+      "blurb": "부산역과 차이나타운, 산복도로가 만나는 관문 지역. 호텔 출장과 장기 비즈니스 손님의 의뢰가 많습니다.",
+      "dongs": [
+        {"slug": "choryang-dong", "name": "초량동", "landmarks": ["부산역", "차이나타운", "이바구길"], "lodging": ["아스티호텔", "토요코인 부산역", "코코호텔"], "minutes_from_seomyeon": 10},
+        {"slug": "sujeong-dong",  "name": "수정동", "landmarks": ["수정산", "산복도로", "범일역 인근"], "lodging": ["부산역 인근 모텔"], "minutes_from_seomyeon": 9},
+        {"slug": "jwacheon-dong", "name": "좌천동", "landmarks": ["부산진성공원(자성대)", "좌천역"], "lodging": ["좌천 인근 비즈니스호텔"], "minutes_from_seomyeon": 8},
+        {"slug": "beomil-dong",   "name": "범일동", "landmarks": ["자유시장", "평화시장", "현대백화점 부산점"], "lodging": ["범일동 호텔", "범일역 인근 모텔"], "minutes_from_seomyeon": 6}
+      ]
+    },
+    {
+      "slug": "yeongdo-gu",
+      "name": "영도구",
+      "group": "원도심권",
+      "blurb": "태종대, 흰여울문화마을, 봉래산이 어우러진 섬 지역. 관광 펜션·게스트하우스가 많아 휴양형 출장 의뢰가 잦습니다.",
+      "dongs": [
+        {"slug": "namhang-dong",   "name": "남항동", "landmarks": ["남항대교", "영도대교"], "lodging": ["남항 게스트하우스"], "minutes_from_seomyeon": 17},
+        {"slug": "yeongseon-dong", "name": "영선동", "landmarks": ["흰여울문화마을", "절영해안산책로"], "lodging": ["흰여울 게스트하우스", "영도 풀빌라"], "minutes_from_seomyeon": 19},
+        {"slug": "sinseon-dong",   "name": "신선동", "landmarks": ["신선동 산복도로", "봉래산 자락"], "lodging": ["봉래산 인근 펜션"], "minutes_from_seomyeon": 20},
+        {"slug": "bongnae-dong",   "name": "봉래동", "landmarks": ["봉래산", "깡깡이예술마을"], "lodging": ["봉래동 게스트하우스"], "minutes_from_seomyeon": 18},
+        {"slug": "cheonghak-dong", "name": "청학동", "landmarks": ["청학배수지전망대", "동삼혁신지구 인근"], "lodging": ["청학동 비즈니스호텔"], "minutes_from_seomyeon": 22},
+        {"slug": "dongsam-dong",   "name": "동삼동", "landmarks": ["태종대유원지", "국립해양박물관", "한국해양대학교"], "lodging": ["태종대 인근 펜션", "동삼동 호텔"], "minutes_from_seomyeon": 26}
+      ]
+    },
+    {
+      "slug": "busanjin-gu",
+      "name": "부산진구",
+      "group": "중심상권",
+      "blurb": "서면과 부전동을 중심으로 한 부산 최대 상권. 호텔·오피스텔·룸살롱 인근 출장 의뢰가 24시간 끊이지 않는 핵심 지역입니다.",
+      "dongs": [
+        {"slug": "bujeon-dong",   "name": "부전동",   "landmarks": ["서면 1번가", "부전시장", "롯데백화점 서면점", "서면메디컬스트리트"], "lodging": ["롯데호텔 부산", "이비스 앰배서더 부산", "호텔 농심"], "minutes_from_seomyeon": 0},
+        {"slug": "yeonji-dong",   "name": "연지동",   "landmarks": ["부산시민공원", "송상현광장"], "lodging": ["연지동 비즈니스호텔"], "minutes_from_seomyeon": 5},
+        {"slug": "choeup-dong",   "name": "초읍동",   "landmarks": ["부산어린이대공원", "성지곡수원지"], "lodging": ["초읍 인근 모텔"], "minutes_from_seomyeon": 8},
+        {"slug": "yangjeong-dong","name": "양정동",   "landmarks": ["양정역", "송상현광장 인근"], "lodging": ["양정동 비즈니스호텔"], "minutes_from_seomyeon": 4},
+        {"slug": "jeonpo-dong",   "name": "전포동",   "landmarks": ["전포카페거리", "서면 NC백화점"], "lodging": ["전포동 부티크호텔"], "minutes_from_seomyeon": 3},
+        {"slug": "buam-dong",     "name": "부암동",   "landmarks": ["부암역", "백양산 자락"], "lodging": ["부암동 모텔거리"], "minutes_from_seomyeon": 6},
+        {"slug": "danggam-dong",  "name": "당감동",   "landmarks": ["당감로", "백양터널"], "lodging": ["당감동 비즈니스호텔"], "minutes_from_seomyeon": 9},
+        {"slug": "gaya-dong",     "name": "가야동",   "landmarks": ["가야공원", "동의대학교"], "lodging": ["가야역 인근 모텔"], "minutes_from_seomyeon": 7},
+        {"slug": "gaegeum-dong",  "name": "개금동",   "landmarks": ["인제대학교 부산백병원", "개금역"], "lodging": ["개금 인근 비즈니스호텔"], "minutes_from_seomyeon": 9},
+        {"slug": "beomcheon-dong","name": "범천동",   "landmarks": ["자유시장", "범천철길마을"], "lodging": ["범천 인근 호텔"], "minutes_from_seomyeon": 6}
+      ]
+    },
+    {
+      "slug": "dongnae-gu",
+      "name": "동래구",
+      "group": "중심상권",
+      "blurb": "동래온천과 동래읍성, 사직구장이 자리한 전통과 휴양의 도심. 온천 호텔·스파 출장 의뢰가 특히 많습니다.",
+      "dongs": [
+        {"slug": "sumin-dong",   "name": "수민동",   "landmarks": ["동래시장 인근", "수안역"], "lodging": ["동래 비즈니스호텔"], "minutes_from_seomyeon": 12},
+        {"slug": "boksan-dong",  "name": "복산동",   "landmarks": ["복천박물관", "동래읍성"], "lodging": ["복산동 인근 모텔"], "minutes_from_seomyeon": 13},
+        {"slug": "myeongnyun-dong","name": "명륜동", "landmarks": ["동래읍성역사관", "명륜역", "롯데백화점 동래점"], "lodging": ["호텔 농심 인근", "명륜동 비즈니스호텔"], "minutes_from_seomyeon": 11},
+        {"slug": "oncheon-dong", "name": "온천동",   "landmarks": ["동래온천", "허심청", "온천천 산책로"], "lodging": ["호텔 농심", "동래 온천 스파호텔"], "minutes_from_seomyeon": 14},
+        {"slug": "sajik-dong",   "name": "사직동",   "landmarks": ["사직야구장(롯데자이언츠 홈)", "사직실내체육관"], "lodging": ["사직 비즈니스호텔", "사직동 모텔"], "minutes_from_seomyeon": 12},
+        {"slug": "anrak-dong",   "name": "안락동",   "landmarks": ["충렬사", "안락역"], "lodging": ["안락동 비즈니스호텔"], "minutes_from_seomyeon": 14},
+        {"slug": "myeongjang-dong","name": "명장동", "landmarks": ["명장공원", "명장정수장"], "lodging": ["명장동 모텔"], "minutes_from_seomyeon": 16}
+      ]
+    },
+    {
+      "slug": "nam-gu",
+      "name": "남구",
+      "group": "중심상권",
+      "blurb": "이기대·오륙도·유엔기념공원이 자리한 해안 도심. 경성대·부경대 대학가와 신선대부두 비즈니스 손님이 많습니다.",
+      "dongs": [
+        {"slug": "daeyeon-dong",  "name": "대연동", "landmarks": ["부경대학교", "경성대학교", "유엔기념공원", "부산문화회관"], "lodging": ["호텔 일루아", "경성대 부근 비즈니스호텔"], "minutes_from_seomyeon": 14},
+        {"slug": "yongho-dong",   "name": "용호동", "landmarks": ["이기대공원", "오륙도 스카이워크", "LG메트로시티"], "lodging": ["이기대 인근 풀빌라", "용호동 호텔"], "minutes_from_seomyeon": 18},
+        {"slug": "yongdang-dong", "name": "용당동", "landmarks": ["신선대부두", "동명대학교"], "lodging": ["용당동 비즈니스호텔"], "minutes_from_seomyeon": 15},
+        {"slug": "gamman-dong",   "name": "감만동", "landmarks": ["감만부두", "감만동 컨테이너야적장"], "lodging": ["감만동 모텔"], "minutes_from_seomyeon": 13},
+        {"slug": "uam-dong",      "name": "우암동", "landmarks": ["우암포구", "우암동 도시숲"], "lodging": ["우암동 비즈니스호텔"], "minutes_from_seomyeon": 12},
+        {"slug": "munhyeon-dong", "name": "문현동", "landmarks": ["문현금융단지(부산국제금융센터 BIFC)", "문현곱창골목"], "lodging": ["문현동 비즈니스호텔", "문현역 인근 모텔"], "minutes_from_seomyeon": 8}
+      ]
+    },
+    {
+      "slug": "yeonje-gu",
+      "name": "연제구",
+      "group": "중심상권",
+      "blurb": "부산광역시청과 법조타운이 위치한 행정·업무 중심지. 비즈니스 출장과 야간 호텔 의뢰가 꾸준한 지역입니다.",
+      "dongs": [
+        {"slug": "geoje-dong",  "name": "거제동", "landmarks": ["부산법원종합청사", "부산지방검찰청", "거제역"], "lodging": ["거제동 비즈니스호텔"], "minutes_from_seomyeon": 7},
+        {"slug": "yeonsan-dong","name": "연산동", "landmarks": ["부산광역시청", "연산교차로", "연산역"], "lodging": ["호텔 라온", "연산동 비즈니스호텔"], "minutes_from_seomyeon": 9}
+      ]
+    },
+    {
+      "slug": "suyeong-gu",
+      "name": "수영구",
+      "group": "중심상권",
+      "blurb": "광안리해수욕장과 광안대교 야경의 중심지. 해변 호텔과 오피스텔 출장 의뢰가 가장 활발한 핫스팟입니다.",
+      "dongs": [
+        {"slug": "namcheon-dong", "name": "남천동", "landmarks": ["남천삼익비치", "광안대교 진입로"], "lodging": ["호메르스호텔", "남천동 비즈니스호텔"], "minutes_from_seomyeon": 16},
+        {"slug": "suyeong-dong",  "name": "수영동", "landmarks": ["수영사적공원", "수영역"], "lodging": ["수영동 비즈니스호텔"], "minutes_from_seomyeon": 15},
+        {"slug": "mangmi-dong",   "name": "망미동", "landmarks": ["F1963", "망미단길"], "lodging": ["망미동 부티크호텔"], "minutes_from_seomyeon": 14},
+        {"slug": "gwangan-dong",  "name": "광안동", "landmarks": ["광안리해수욕장", "광안대교", "민락회타운"], "lodging": ["호메르스호텔", "광안리 베이호텔", "이비스 광안리"], "minutes_from_seomyeon": 17},
+        {"slug": "millak-dong",   "name": "민락동", "landmarks": ["민락수변공원", "민락어민활어직판장"], "lodging": ["민락동 풀빌라", "광안리 호텔"], "minutes_from_seomyeon": 18}
+      ]
+    },
+    {
+      "slug": "haeundae-gu",
+      "name": "해운대구",
+      "group": "동부권",
+      "blurb": "해운대해수욕장과 마린시티, 센텀시티가 모여 있는 부산 대표 관광·상업 지역. 24시간 출장 의뢰가 가장 많은 1순위 지역입니다.",
+      "dongs": [
+        {"slug": "u-dong",       "name": "우동",   "landmarks": ["해운대해수욕장", "누리마루 APEC하우스", "마린시티", "벡스코"], "lodging": ["파라다이스호텔", "웨스틴 조선 부산", "그랜드 조선 부산", "엘시티 시그니엘"], "minutes_from_seomyeon": 24},
+        {"slug": "jung-dong",    "name": "중동",   "landmarks": ["중동해수욕장 인근", "달맞이길", "미포항"], "lodging": ["파크하얏트 부산", "달맞이 게스트하우스", "센텀호텔"], "minutes_from_seomyeon": 28},
+        {"slug": "jwa-dong",     "name": "좌동",   "landmarks": ["해운대 신시가지", "장산", "장산역"], "lodging": ["베스트웨스턴 해운대", "좌동 비즈니스호텔"], "minutes_from_seomyeon": 30},
+        {"slug": "songjeong-dong","name": "송정동","landmarks": ["송정해수욕장", "죽도공원"], "lodging": ["송정 게스트하우스", "더베이 송정"], "minutes_from_seomyeon": 33},
+        {"slug": "banyeo-dong",  "name": "반여동", "landmarks": ["반여농산물도매시장", "반여역"], "lodging": ["반여동 비즈니스호텔"], "minutes_from_seomyeon": 18},
+        {"slug": "bansong-dong", "name": "반송동", "landmarks": ["반송시장", "반송로"], "lodging": ["반송동 모텔"], "minutes_from_seomyeon": 22},
+        {"slug": "jaesong-dong", "name": "재송동", "landmarks": ["센텀시티 인근", "수영강변"], "lodging": ["호텔 라끄루", "재송동 비즈니스호텔"], "minutes_from_seomyeon": 20}
+      ]
+    },
+    {
+      "slug": "geumjeong-gu",
+      "name": "금정구",
+      "group": "동부권",
+      "blurb": "부산대학교와 범어사, 금정산이 어우러진 북부 학원도시. 노포동 종합버스터미널 인근 호텔 출장 의뢰가 많습니다.",
+      "dongs": [
+        {"slug": "seo-dong",        "name": "서동",      "landmarks": ["서동시장", "서동고개"], "lodging": ["서동 모텔거리"], "minutes_from_seomyeon": 20},
+        {"slug": "geumsa-dong",     "name": "금사동",    "landmarks": ["금사공단", "회동수원지"], "lodging": ["금사동 비즈니스호텔"], "minutes_from_seomyeon": 22},
+        {"slug": "bugok-dong",      "name": "부곡동",    "landmarks": ["부곡역", "부산영락공원 인근"], "lodging": ["부곡동 모텔"], "minutes_from_seomyeon": 18},
+        {"slug": "jangjeon-dong",   "name": "장전동",    "landmarks": ["부산대학교 정문", "장전역", "온천천 산책로"], "lodging": ["부산대 인근 게스트하우스", "장전동 비즈니스호텔"], "minutes_from_seomyeon": 17},
+        {"slug": "seonduguma-dong", "name": "선두구동",  "landmarks": ["오륜대 수원지 인근", "선두구동 자연마을"], "lodging": ["회동수원지 인근 펜션"], "minutes_from_seomyeon": 28},
+        {"slug": "cheongryong-nopo-dong","name": "청룡·노포동","landmarks": ["범어사", "노포동 종합버스터미널", "노포역"], "lodging": ["노포터미널 인근 호텔", "범어사 인근 펜션"], "minutes_from_seomyeon": 26},
+        {"slug": "namsan-dong",     "name": "남산동",    "landmarks": ["남산역", "범어사 진입로"], "lodging": ["남산동 비즈니스호텔"], "minutes_from_seomyeon": 22},
+        {"slug": "guseo-dong",      "name": "구서동",    "landmarks": ["구서역", "쇼핑 상권"], "lodging": ["구서동 비즈니스호텔"], "minutes_from_seomyeon": 18},
+        {"slug": "geumseong-dong",  "name": "금성동",    "landmarks": ["금정산성", "금성동 마을"], "lodging": ["금정산성 인근 펜션"], "minutes_from_seomyeon": 30}
+      ]
+    },
+    {
+      "slug": "gijang-gun",
+      "name": "기장군",
+      "group": "동부권",
+      "blurb": "동해남부선 해안과 정관신도시, 일광·기장 해수욕장이 어우러진 휴양 지역. 펜션·풀빌라 출장 의뢰가 사계절 꾸준합니다.",
+      "dongs": [
+        {"slug": "gijang-eup",   "name": "기장읍",  "landmarks": ["기장시장(짚불곰장어)", "기장군청", "오시리아 관광단지"], "lodging": ["힐튼 부산", "아난티 코브", "오시리아 펜션"], "minutes_from_seomyeon": 38},
+        {"slug": "jangan-eup",   "name": "장안읍",  "landmarks": ["장안사", "임랑해수욕장"], "lodging": ["임랑 펜션단지"], "minutes_from_seomyeon": 50},
+        {"slug": "jeonggwan-eup","name": "정관읍",  "landmarks": ["정관신도시", "정관박물관"], "lodging": ["정관 비즈니스호텔"], "minutes_from_seomyeon": 44},
+        {"slug": "ilgwang-eup",  "name": "일광읍",  "landmarks": ["일광해수욕장", "일광역"], "lodging": ["일광 펜션", "일광 해변 호텔"], "minutes_from_seomyeon": 40},
+        {"slug": "cheolma-myeon","name": "철마면",  "landmarks": ["철마산", "아홉산숲"], "lodging": ["아홉산 인근 펜션"], "minutes_from_seomyeon": 35}
+      ]
+    },
+    {
+      "slug": "buk-gu",
+      "name": "북구",
+      "group": "서부권",
+      "blurb": "낙동강 자락과 화명생태공원이 자리한 서북부 주거 도심. 화명·덕천 역세권 오피스텔 출장 의뢰가 꾸준합니다.",
+      "dongs": [
+        {"slug": "gupo-dong",   "name": "구포동", "landmarks": ["구포시장", "구포역(KTX)", "낙동강대교"], "lodging": ["구포역 인근 비즈니스호텔"], "minutes_from_seomyeon": 20},
+        {"slug": "geumgok-dong","name": "금곡동", "landmarks": ["금곡역", "낙동강 자전거길"], "lodging": ["금곡동 비즈니스호텔"], "minutes_from_seomyeon": 24},
+        {"slug": "hwamyeong-dong","name": "화명동","landmarks": ["화명생태공원", "화명역", "롯데마트 화명점"], "lodging": ["화명동 비즈니스호텔"], "minutes_from_seomyeon": 22},
+        {"slug": "deokcheon-dong","name": "덕천동","landmarks": ["덕천교차로", "덕천역", "이마트 덕천점"], "lodging": ["덕천 비즈니스호텔", "덕천동 모텔거리"], "minutes_from_seomyeon": 18},
+        {"slug": "mandeok-dong", "name": "만덕동", "landmarks": ["만덕고개", "만덕역"], "lodging": ["만덕동 비즈니스호텔"], "minutes_from_seomyeon": 16}
+      ]
+    },
+    {
+      "slug": "sasang-gu",
+      "name": "사상구",
+      "group": "서부권",
+      "blurb": "서부산 교통의 관문. 사상터미널과 서부산터미널 인근, 사상공단 비즈니스 출장 의뢰가 활발합니다.",
+      "dongs": [
+        {"slug": "samnak-dong",  "name": "삼락동", "landmarks": ["삼락생태공원", "낙동강 자전거길"], "lodging": ["삼락 인근 비즈니스호텔"], "minutes_from_seomyeon": 13},
+        {"slug": "mora-dong",    "name": "모라동", "landmarks": ["모라역", "모라공원"], "lodging": ["모라동 비즈니스호텔"], "minutes_from_seomyeon": 15},
+        {"slug": "deokpo-dong",  "name": "덕포동", "landmarks": ["덕포역", "덕포시장"], "lodging": ["덕포동 모텔"], "minutes_from_seomyeon": 14},
+        {"slug": "gwaebeop-dong","name": "괘법동", "landmarks": ["사상터미널(서부산터미널)", "사상역(KTX)", "르네시떼"], "lodging": ["사상터미널 인근 호텔", "괘법동 모텔거리"], "minutes_from_seomyeon": 12},
+        {"slug": "gamjeon-dong", "name": "감전동", "landmarks": ["사상공단", "감전IC"], "lodging": ["감전동 비즈니스호텔"], "minutes_from_seomyeon": 14},
+        {"slug": "jurye-dong",   "name": "주례동", "landmarks": ["동서대학교", "주례역"], "lodging": ["주례 인근 비즈니스호텔"], "minutes_from_seomyeon": 11},
+        {"slug": "hakjang-dong", "name": "학장동", "landmarks": ["학장 농산물도매시장", "학장IC"], "lodging": ["학장동 비즈니스호텔"], "minutes_from_seomyeon": 13},
+        {"slug": "eomgung-dong", "name": "엄궁동", "landmarks": ["엄궁농산물도매시장", "엄궁대교"], "lodging": ["엄궁동 모텔"], "minutes_from_seomyeon": 14}
+      ]
+    },
+    {
+      "slug": "saha-gu",
+      "name": "사하구",
+      "group": "서부권",
+      "blurb": "다대포 해수욕장과 감천문화마을, 을숙도 철새도래지가 자리한 서남부 해양 도심. 가족 여행객 펜션 출장이 많습니다.",
+      "dongs": [
+        {"slug": "goejeong-dong","name": "괴정동", "landmarks": ["괴정역", "괴정시장"], "lodging": ["괴정동 비즈니스호텔"], "minutes_from_seomyeon": 18},
+        {"slug": "dangni-dong",  "name": "당리동", "landmarks": ["당리역", "당리공원"], "lodging": ["당리 비즈니스호텔"], "minutes_from_seomyeon": 20},
+        {"slug": "hadan-dong",   "name": "하단동", "landmarks": ["을숙도", "낙동강하구에코센터", "하단역"], "lodging": ["하단 비즈니스호텔", "을숙도 인근 펜션"], "minutes_from_seomyeon": 22},
+        {"slug": "sinpyeong-dong","name": "신평동","landmarks": ["신평장림산단", "신평역"], "lodging": ["신평동 비즈니스호텔"], "minutes_from_seomyeon": 24},
+        {"slug": "jangnim-dong", "name": "장림동", "landmarks": ["장림포구(부산의 베네치아)", "장림역"], "lodging": ["장림동 모텔"], "minutes_from_seomyeon": 25},
+        {"slug": "dadae-dong",   "name": "다대동", "landmarks": ["다대포해수욕장", "다대포꿈의낙조분수", "몰운대"], "lodging": ["다대포 펜션", "다대포 비치호텔"], "minutes_from_seomyeon": 28},
+        {"slug": "gupyeong-dong","name": "구평동", "landmarks": ["감천항", "구평초등학교"], "lodging": ["구평동 모텔"], "minutes_from_seomyeon": 22},
+        {"slug": "gamcheon-dong","name": "감천동", "landmarks": ["감천문화마을", "옥녀봉"], "lodging": ["감천문화마을 게스트하우스"], "minutes_from_seomyeon": 21}
+      ]
+    },
+    {
+      "slug": "gangseo-gu",
+      "name": "강서구",
+      "group": "서부권",
+      "blurb": "김해국제공항·명지신도시·녹산국가산업단지가 자리한 서부 성장 지역. 공항·산단 비즈니스 출장 의뢰가 빠르게 늘고 있습니다.",
+      "dongs": [
+        {"slug": "daejeo1-dong", "name": "대저1동", "landmarks": ["김해국제공항", "대저생태공원"], "lodging": ["공항 인근 비즈니스호텔", "공항호텔 부산"], "minutes_from_seomyeon": 22},
+        {"slug": "daejeo2-dong", "name": "대저2동", "landmarks": ["대저2동 농경지", "낙동강 둔치"], "lodging": ["대저동 비즈니스호텔"], "minutes_from_seomyeon": 24},
+        {"slug": "gangdong-dong","name": "강동동",  "landmarks": ["강동지구", "낙동강 본류"], "lodging": ["강동동 펜션"], "minutes_from_seomyeon": 28},
+        {"slug": "myeongji-dong","name": "명지동",  "landmarks": ["명지국제신도시", "명지오션시티"], "lodging": ["명지신도시 비즈니스호텔", "롯데캐슬 인근 호텔"], "minutes_from_seomyeon": 30},
+        {"slug": "garak-dong",   "name": "가락동",  "landmarks": ["가락IC", "낙동강 둔치"], "lodging": ["가락동 비즈니스호텔"], "minutes_from_seomyeon": 32},
+        {"slug": "noksan-dong",  "name": "녹산동",  "landmarks": ["녹산국가산업단지", "신호항"], "lodging": ["녹산공단 비즈니스호텔"], "minutes_from_seomyeon": 35},
+        {"slug": "gadeokdo-dong","name": "가덕도동","landmarks": ["가덕도", "가덕도등대", "가덕신공항 예정지"], "lodging": ["가덕도 펜션"], "minutes_from_seomyeon": 50}
+      ]
+    }
+  ]
+}

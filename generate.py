@@ -1,0 +1,827 @@
+#!/usr/bin/env python3
+"""
+부산달리기 정적 사이트 생성기.
+
+사용법:
+    python3 generate.py
+
+data/districts.json을 읽어 메인 페이지 + 16개 구/군 허브 + 모든 동 상세
+페이지를 만든다. 각 동 페이지는 랜드마크·소요시간·인근 숙소를 활용해
+중복 콘텐츠 패널티를 피하도록 문구를 변형해 생성한다.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+from pathlib import Path
+from datetime import date
+
+ROOT = Path(__file__).parent.resolve()
+DATA_PATH = ROOT / "data" / "districts.json"
+
+with DATA_PATH.open(encoding="utf-8") as f:
+    DATA = json.load(f)
+
+BRAND = DATA["brand"]
+REGIONS = DATA["regions"]
+
+SITE_URL = "https://busandalligi.example.com"  # 배포 시 실제 도메인으로 교체
+
+NAV_ITEMS = [
+    {"label": "홈", "href": "{root}index.html"},
+    {"label": "업체소개", "href": "{root}about.html"},
+    {"label": "서비스 안내", "href": "{root}services.html"},
+    {"label": "요금 안내", "href": "{root}pricing.html"},
+    {
+        "label": "지역 안내",
+        "href": "{root}area/busan/index.html",
+        "sub_regions": True,
+    },
+    {"label": "이용 후기", "href": "{root}reviews.html"},
+    {"label": "예약/문의", "href": "{root}booking.html"},
+    {"label": "공지/FAQ", "href": "{root}faq.html"},
+]
+
+COURSES = [
+    {"name": "스웨디시", "desc": "오일 마사지로 전신 혈액순환과 근육 이완에 집중합니다.",
+     "p60": "90,000원", "p90": "120,000원", "p120": "150,000원"},
+    {"name": "타이", "desc": "스트레칭과 지압을 결합한 전통 타이식 마사지로 피로 해소에 효과적입니다.",
+     "p60": "90,000원", "p90": "120,000원", "p120": "150,000원"},
+    {"name": "아로마", "desc": "고급 에센셜 오일로 향기와 촉감을 동시에 만족시키는 힐링 코스.",
+     "p60": "100,000원", "p90": "130,000원", "p120": "160,000원"},
+    {"name": "스포츠", "desc": "운동 후 뭉친 근육과 관절을 집중 케어하는 강도 높은 코스.",
+     "p60": "100,000원", "p90": "130,000원", "p120": "160,000원"},
+    {"name": "림프", "desc": "노폐물 배출과 부기 완화에 특화된 림프 순환 마사지.",
+     "p60": "110,000원", "p90": "140,000원", "p120": "170,000원"},
+]
+
+
+def rel_root(depth: int) -> str:
+    """현재 페이지 깊이에서 사이트 루트까지의 상대 경로."""
+    if depth == 0:
+        return "./"
+    return "../" * depth
+
+
+def write(out_path: Path, html: str) -> None:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(html, encoding="utf-8")
+
+
+def head(title: str, description: str, depth: int, canonical_path: str) -> str:
+    root = rel_root(depth)
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title} | {BRAND['name']}</title>
+<meta name="description" content="{description}" />
+<meta name="robots" content="index,follow" />
+<link rel="canonical" href="{SITE_URL}{canonical_path}" />
+<meta property="og:title" content="{title} | {BRAND['name']}" />
+<meta property="og:description" content="{description}" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="{SITE_URL}{canonical_path}" />
+<meta property="og:site_name" content="{BRAND['name']}" />
+<link rel="stylesheet" href="{root}assets/css/style.css" />
+</head>
+<body>
+<div class="topbar">
+  24시간 전화 상담 ·
+  <a href="tel:{BRAND['phone_tel']}">{BRAND['phone_display']}</a> ·
+  카카오톡 <a href="#kakao">{BRAND['kakao']}</a>
+</div>
+"""
+
+
+def header_nav(depth: int, active: str = "") -> str:
+    root = rel_root(depth)
+    items_html = []
+    for item in NAV_ITEMS:
+        href = item["href"].format(root=root)
+        cls = "gnb-link"
+        if item.get("sub_regions"):
+            sub_items = []
+            for r in REGIONS:
+                sub_items.append(
+                    f'<li><a href="{root}area/busan/{r["slug"]}/index.html">{r["name"]}</a></li>'
+                )
+            items_html.append(
+                f'<li class="has-sub">'
+                f'<a class="{cls}" href="{href}">{item["label"]}</a>'
+                f'<ul class="submenu">{"".join(sub_items)}</ul>'
+                f'</li>'
+            )
+        else:
+            items_html.append(f'<li><a class="{cls}" href="{href}">{item["label"]}</a></li>')
+
+    return f"""
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="{root}index.html">{BRAND['name'].replace('부산','부산')}<span>.</span></a>
+    <button class="mobile-toggle" aria-label="메뉴 열기">☰</button>
+    <nav>
+      <ul class="gnb">
+        {''.join(items_html)}
+        <li><a class="cta" href="tel:{BRAND['phone_tel']}">📞 {BRAND['phone_display']}</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+"""
+
+
+def footer(depth: int) -> str:
+    root = rel_root(depth)
+    region_links = "".join(
+        f'<li><a href="{root}area/busan/{r["slug"]}/index.html">{r["name"]}</a></li>'
+        for r in REGIONS
+    )
+    return f"""
+<footer class="site-footer">
+  <div class="container">
+    <div class="grid cols-4">
+      <div>
+        <h4>{BRAND['name']}</h4>
+        <p>{BRAND['tagline']}</p>
+        <p style="margin-top:10px;">전화 <a href="tel:{BRAND['phone_tel']}">{BRAND['phone_display']}</a><br/>
+        카카오톡 ID <b>{BRAND['kakao']}</b></p>
+      </div>
+      <div>
+        <h4>주요 메뉴</h4>
+        <ul style="list-style:none;padding:0;margin:0;line-height:1.9;">
+          <li><a href="{root}about.html">업체소개</a></li>
+          <li><a href="{root}services.html">서비스 안내</a></li>
+          <li><a href="{root}pricing.html">요금 안내</a></li>
+          <li><a href="{root}reviews.html">이용 후기</a></li>
+          <li><a href="{root}booking.html">예약/문의</a></li>
+          <li><a href="{root}faq.html">공지/FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>지역 안내</h4>
+        <ul style="list-style:none;padding:0;margin:0;line-height:1.9;">
+          {region_links}
+        </ul>
+      </div>
+      <div>
+        <h4>사업자 정보</h4>
+        <p>
+          상호: {BRAND['name']}<br/>
+          대표자: {BRAND['ceo']}<br/>
+          사업자등록번호: {BRAND['business_no']}<br/>
+          주소: {BRAND['address']}
+        </p>
+        <p style="margin-top:8px;">
+          <a href="{root}privacy.html">개인정보처리방침</a> ·
+          <a href="{root}terms.html">이용약관</a>
+        </p>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© {date.today().year} {BRAND['name']}. All rights reserved.</span>
+      <span>본 사이트는 합법적 출장 마사지 서비스의 정보 제공을 목적으로 합니다.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="sticky-cta">
+  <a class="tel" href="tel:{BRAND['phone_tel']}">📞 전화 {BRAND['phone_display']}</a>
+  <a class="kakao" href="#kakao">💬 카카오톡 상담</a>
+</div>
+
+<script src="{root}assets/js/main.js" defer></script>
+</body>
+</html>
+"""
+
+
+def page(title: str, description: str, depth: int, canonical_path: str, body_html: str) -> str:
+    return head(title, description, depth, canonical_path) + header_nav(depth) + body_html + footer(depth)
+
+
+# ---------- 페이지 빌더 ----------
+
+def build_index() -> None:
+    region_cards = []
+    for r in REGIONS:
+        region_cards.append(
+            f'<a class="card" href="area/busan/{r["slug"]}/index.html">'
+            f'<span class="tag">{r["group"]}</span>'
+            f'<h3>{r["name"]} 출장 마사지</h3>'
+            f'<p>{r["blurb"]}</p>'
+            f'</a>'
+        )
+    course_cards = []
+    for c in COURSES:
+        course_cards.append(
+            f'<div class="card"><h3>{c["name"]}</h3><p>{c["desc"]}</p>'
+            f'<p style="margin-top:10px;color:var(--color-accent);font-weight:700;">'
+            f'60분 {c["p60"]} · 90분 {c["p90"]} · 120분 {c["p120"]}</p></div>'
+        )
+    body = f"""
+<section class="hero">
+  <div class="container">
+    <h1>부산 전 지역 <span>24시간 출장 마사지</span><br/>{BRAND['name']}</h1>
+    <p class="lead">{BRAND['tagline']}<br/>해운대·서면·광안리·기장까지 평균 30분 내 도착. 자격을 갖춘 관리사가 직접 방문합니다.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="tel:{BRAND['phone_tel']}">📞 {BRAND['phone_display']}</a>
+      <a class="btn kakao" href="#kakao">💬 카카오톡 상담</a>
+      <a class="btn" href="area/busan/index.html">지역 선택하기</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>인기 코스 안내 <small>5종 풀코스, 60·90·120분 선택 가능</small></h2>
+    <div class="grid cols-3">{''.join(course_cards)}</div>
+  </div>
+</section>
+
+<section style="background:var(--color-surface);">
+  <div class="container">
+    <h2>지역 안내 <small>부산 16개 구·군 전체 출장 가능</small></h2>
+    <div class="grid cols-3">{''.join(region_cards)}</div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>왜 {BRAND['name']}인가요? <small>EEAT 기반의 신뢰</small></h2>
+    <div class="grid cols-3">
+      <div class="card"><h3>실명 관리사</h3><p>모든 관리사는 국가공인 마사지 또는 스파테라피스트 자격을 보유하며, 경력연수와 닉네임을 명확히 공개합니다.</p></div>
+      <div class="card"><h3>투명한 요금</h3><p>홈페이지에 표시된 금액 외 추가 청구가 없습니다. 결제 전 코스·시간·금액을 다시 한 번 안내드립니다.</p></div>
+      <div class="card"><h3>안심 예약</h3><p>실제 후기와 사업자등록정보, 개인정보처리방침을 공개합니다. 카카오톡·전화 모두 24시간 응대합니다.</p></div>
+    </div>
+  </div>
+</section>
+"""
+    write(ROOT / "index.html",
+          page("부산 출장마사지 24시간 — 스웨디시·타이·아로마",
+               f"{BRAND['name']}은(는) 부산 전 지역 24시간 출장 마사지 서비스입니다. 해운대·서면·광안리·기장까지 평균 30분 도착, 자격 보유 관리사가 방문합니다.",
+               0, "/index.html", body))
+
+
+def build_about() -> None:
+    body = f"""
+<section>
+  <div class="container">
+    <p class="crumbs"><a href="index.html">홈</a> &raquo; 업체소개</p>
+    <h1>업체소개</h1>
+    <div class="prose">
+      <p>{BRAND['name']}은(는) 부산 전 지역을 24시간 책임지는 출장 마사지 전문 업체입니다.
+      국가공인 또는 민간 인증 자격을 보유한 관리사만 채용하며, 모든 상담과 결제 과정을 투명하게 운영합니다.</p>
+
+      <h3>대표 인사말</h3>
+      <p>안녕하세요. {BRAND['name']} 대표 {BRAND['ceo']}입니다. 저희는 “단순히 사람을 보내는 출장”이 아니라,
+      <b>안전·위생·전문성</b>을 갖춘 서비스로 부산 시민과 관광객의 휴식을 돕는 것을 목표로 합니다.
+      해운대·서면·광안리·기장까지 부산 16개 구·군 어디든 평균 30분 내 도착을 약속합니다.</p>
+
+      <h3>사업자 정보</h3>
+      <div class="info-grid">
+        <div class="item"><b>상호</b><span>{BRAND['name']}</span></div>
+        <div class="item"><b>대표자</b><span>{BRAND['ceo']}</span></div>
+        <div class="item"><b>사업자등록번호</b><span>{BRAND['business_no']}</span></div>
+        <div class="item"><b>주소</b><span>{BRAND['address']}</span></div>
+        <div class="item"><b>대표 전화</b><span><a href="tel:{BRAND['phone_tel']}">{BRAND['phone_display']}</a></span></div>
+        <div class="item"><b>카카오톡</b><span>{BRAND['kakao']}</span></div>
+      </div>
+
+      <h3>관리사 채용 기준</h3>
+      <ul>
+        <li>국가공인 또는 민간 자격증(스파테라피, 아로마, 림프 등) 보유</li>
+        <li>경력 2년 이상, 실명 또는 활동 닉네임 공개</li>
+        <li>위생 교육 이수 및 개인 위생용품 지참</li>
+        <li>고객 응대 평가 정기 시행 · 불친절 시 즉시 교체</li>
+      </ul>
+
+      <h3>운영 원칙</h3>
+      <ul>
+        <li>표시 가격 외 추가 비용 없음 — 예약 시 코스·시간·금액을 재확인</li>
+        <li>예약 후 도착 시간 카카오톡으로 실시간 안내</li>
+        <li>고객 정보는 「개인정보처리방침」에 따라 암호화 보관, 1개월 후 자동 파기</li>
+      </ul>
+    </div>
+  </div>
+</section>
+"""
+    write(ROOT / "about.html",
+          page("업체소개",
+               f"{BRAND['name']} 사업자 정보, 대표 인사말, 관리사 채용 기준과 운영 원칙을 안내합니다.",
+               0, "/about.html", body))
+
+
+def build_services() -> None:
+    course_cards = "".join(
+        f'<div class="card"><h3>{c["name"]} 마사지</h3><p>{c["desc"]}</p></div>'
+        for c in COURSES
+    )
+    body = f"""
+<section>
+  <div class="container">
+    <p class="crumbs"><a href="index.html">홈</a> &raquo; 서비스 안내</p>
+    <h1>서비스 안내</h1>
+    <div class="prose">
+      <p>{BRAND['name']}은(는) 5종의 검증된 코스를 부산 전 지역에 출장으로 제공합니다.
+      모든 코스는 60·90·120분으로 선택 가능하며, 첫 30분 안에 관리사가 도착합니다.</p>
+    </div>
+    <div class="grid cols-3" style="margin-top:24px;">{course_cards}</div>
+    <div class="prose" style="margin-top:32px;">
+      <h3>이용 흐름</h3>
+      <ol>
+        <li><b>상담</b> — 전화 또는 카카오톡으로 코스·시간·지역을 알려주세요.</li>
+        <li><b>매칭</b> — 가까운 관리사를 배정해 도착 예정시간을 안내합니다.</li>
+        <li><b>도착·서비스</b> — 평균 30분 내 호텔/오피스텔/펜션 방문.</li>
+        <li><b>결제</b> — 서비스 종료 후 현금 또는 계좌이체로 결제.</li>
+      </ol>
+      <h3>준비물</h3>
+      <ul>
+        <li>고객은 따로 준비할 것이 없습니다. 오일·수건·일회용 가운 모두 관리사가 지참합니다.</li>
+        <li>샤워 가능 공간이 있으면 더 쾌적합니다(없어도 가능).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+"""
+    write(ROOT / "services.html",
+          page("서비스 안내",
+               "스웨디시·타이·아로마·스포츠·림프 5종 코스. 60·90·120분 시간 선택, 부산 전 지역 평균 30분 도착.",
+               0, "/services.html", body))
+
+
+def build_pricing() -> None:
+    rows = "".join(
+        f'<tr><td>{c["name"]}</td><td class="price">{c["p60"]}</td>'
+        f'<td class="price">{c["p90"]}</td><td class="price">{c["p120"]}</td>'
+        f'<td>{c["desc"]}</td></tr>' for c in COURSES
+    )
+    body = f"""
+<section>
+  <div class="container">
+    <p class="crumbs"><a href="index.html">홈</a> &raquo; 요금 안내</p>
+    <h1>요금 안내</h1>
+    <div class="prose">
+      <p>표시된 금액 외 <b>추가 비용은 없습니다</b>. 예약 시 코스·시간·금액을 다시 안내드리며,
+      서비스 종료 후 결제합니다(현금/계좌이체).</p>
+    </div>
+
+    <table class="price-table" style="margin-top:20px;">
+      <thead>
+        <tr><th>코스</th><th>60분</th><th>90분</th><th>120분</th><th>설명</th></tr>
+      </thead>
+      <tbody>{rows}</tbody>
+    </table>
+
+    <div class="prose">
+      <h3>결제 방법</h3>
+      <ul>
+        <li>현금 결제 (영수증 가능)</li>
+        <li>계좌이체 — 상담 시 계좌 안내</li>
+        <li>카드 결제는 일부 코스에 한해 사전 협의 가능</li>
+      </ul>
+      <h3>지역별 추가요금</h3>
+      <p>부산 16개 구·군 내에서는 <b>출장비 무료</b>입니다. 기장군 일부 외곽(장안읍·철마면),
+      강서구 가덕도동의 경우 도착 시간이 더 걸릴 수 있어 사전 안내드립니다.</p>
+    </div>
+  </div>
+</section>
+"""
+    write(ROOT / "pricing.html",
+          page("요금 안내",
+               "코스별·시간별 정찰 요금표. 부산 16개 구·군 출장비 무료, 표시 금액 외 추가 비용 없음.",
+               0, "/pricing.html", body))
+
+
+def build_reviews() -> None:
+    reviews = [
+        ("2026-04-28", "해운대구 우동", "스웨디시 90분", 5,
+         "엘시티 호텔 출장 부탁드렸는데 35분 만에 오셨어요. 오일 향도 너무 좋고 어깨 뭉친 게 풀려서 다음 출장 때 또 부탁드릴게요."),
+        ("2026-04-21", "수영구 광안동", "아로마 120분", 5,
+         "광안리 호텔에서 친구랑 둘이 받았는데 두 분 다 친절하시고 마사지 강도도 맞춰주셔서 좋았습니다."),
+        ("2026-04-15", "부산진구 부전동", "타이 90분", 4,
+         "서면 오피스텔에서 받았어요. 스트레칭이 시원했고 가격도 합리적이라 만족합니다."),
+        ("2026-04-08", "남구 대연동", "스포츠 120분", 5,
+         "마라톤 끝나고 뭉친 종아리를 정말 잘 풀어주셨어요. 강도 조절도 좋았습니다."),
+        ("2026-03-30", "기장군 기장읍", "림프 90분", 5,
+         "아난티 코브 펜션 출장. 부기가 정말 빠지더라구요. 카톡 응대도 빨라서 편했습니다."),
+        ("2026-03-22", "동래구 온천동", "스웨디시 60분", 4,
+         "호텔 농심에서 받았고 오일이 부담스럽지 않은 향이라 좋았어요."),
+    ]
+    items = []
+    for d, loc, course, stars, body_text in reviews:
+        items.append(
+            f'<div class="review">'
+            f'<div class="meta">{d} · {loc} · {course}</div>'
+            f'<div><span class="stars">{"★" * stars}{"☆" * (5 - stars)}</span></div>'
+            f'<p>{body_text}</p>'
+            f'</div>'
+        )
+    body = f"""
+<section>
+  <div class="container">
+    <p class="crumbs"><a href="index.html">홈</a> &raquo; 이용 후기</p>
+    <h1>이용 후기</h1>
+    <div class="prose">
+      <p>실제 고객님이 남겨주신 후기입니다. 개인 정보 보호를 위해 닉네임은 비공개로 처리하며,
+      지역·코스·날짜를 명시해 EEAT(Experience) 기준에 맞춰 운영합니다.</p>
+    </div>
+    <div class="grid cols-2" style="margin-top:20px;">
+      {''.join(items)}
+    </div>
+  </div>
+</section>
+"""
+    write(ROOT / "reviews.html",
+          page("이용 후기",
+               "부산 출장 마사지 실제 이용 후기 모음. 지역·코스·날짜를 공개합니다.",
+               0, "/reviews.html", body))
+
+
+def build_booking() -> None:
+    body = f"""
+<section>
+  <div class="container">
+    <p class="crumbs"><a href="index.html">홈</a> &raquo; 예약/문의</p>
+    <h1>예약 / 문의</h1>
+    <div class="prose">
+      <p>전화 또는 카카오톡으로 24시간 상담 가능합니다. 출장 가능 지역과 도착 예정시간을 즉시 안내드립니다.</p>
+    </div>
+
+    <div class="grid cols-2" style="margin-top:20px;">
+      <a class="card" href="tel:{BRAND['phone_tel']}">
+        <h3>📞 전화 상담</h3>
+        <p style="font-size:22px;color:var(--color-accent);font-weight:800;margin-top:6px;">{BRAND['phone_display']}</p>
+        <p>24시간 대기 · 평균 응답 10초</p>
+      </a>
+      <a class="card" href="#kakao" id="kakao">
+        <h3>💬 카카오톡</h3>
+        <p style="font-size:22px;color:var(--color-accent-2);font-weight:800;margin-top:6px;">ID {BRAND['kakao']}</p>
+        <p>친구추가 후 메시지 주세요. 빠른 견적 안내.</p>
+      </a>
+    </div>
+
+    <div class="prose" style="margin-top:32px;">
+      <h3>예약 시 알려주세요</h3>
+      <ul>
+        <li>희망 코스 (스웨디시 / 타이 / 아로마 / 스포츠 / 림프)</li>
+        <li>시간 (60 / 90 / 120분)</li>
+        <li>방문 주소 — 호텔·오피스텔·자택 어디든 가능합니다</li>
+        <li>희망 도착 시간</li>
+      </ul>
+      <h3>예약 취소 / 변경</h3>
+      <p>도착 30분 전까지 무료 변경 가능합니다. 출발 후에는 출장비 일부를 청구할 수 있으니 가급적 미리 알려주세요.</p>
+    </div>
+  </div>
+</section>
+"""
+    write(ROOT / "booking.html",
+          page("예약/문의",
+               f"전화 {BRAND['phone_display']} 또는 카카오톡 {BRAND['kakao']}로 24시간 예약. 부산 전 지역 평균 30분 도착.",
+               0, "/booking.html", body))
+
+
+def build_faq() -> None:
+    qa = [
+        ("결제는 언제 하나요?", "서비스가 끝난 뒤 현금 또는 계좌이체로 결제합니다. 일부 코스는 카드 결제도 가능하니 상담 시 문의 주세요."),
+        ("출장비가 따로 있나요?", "부산 16개 구·군 안에서는 출장비가 무료입니다. 기장군 외곽과 가덕도동은 도착 시간이 더 걸릴 수 있어 사전 안내드립니다."),
+        ("호텔이 아닌 자택도 가능한가요?", "네, 호텔·모텔·오피스텔·자택·펜션 모두 가능합니다. 정확한 주소를 알려주시면 평균 30분 내 도착합니다."),
+        ("관리사 지정이 가능한가요?", "후기 등에 등장한 닉네임을 알려주시면 가능한 한 우선 배정합니다. 단, 일정 사정에 따라 변경될 수 있습니다."),
+        ("위생 관리는 어떻게 하나요?", "관리사는 오일·수건·일회용 가운을 매번 새것으로 지참하며, 매 방문 후 손 세정과 도구 소독을 시행합니다."),
+        ("심야에도 가능한가요?", "네, 24시간 운영합니다. 다만 02:00 이후에는 도착 시간이 평소보다 10분 정도 더 걸릴 수 있습니다."),
+        ("개인정보는 안전한가요?", "예약에 사용된 번호와 주소는 암호화해 1개월 후 자동 폐기합니다. 자세한 내용은 개인정보처리방침을 참고해 주세요."),
+    ]
+    items = "".join(
+        f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in qa
+    )
+    body = f"""
+<section class="faq">
+  <div class="container">
+    <p class="crumbs"><a href="index.html">홈</a> &raquo; 공지/FAQ</p>
+    <h1>공지 / 자주 묻는 질문</h1>
+    <div class="prose">
+      <p>가장 많이 들어오는 질문을 정리했습니다. 답을 찾지 못하셨다면 <a href="booking.html">예약/문의</a> 페이지에서 24시간 상담을 이용해 주세요.</p>
+    </div>
+    <div style="margin-top:24px;">{items}</div>
+  </div>
+</section>
+"""
+    write(ROOT / "faq.html",
+          page("공지 / FAQ",
+               "결제·출장비·심야 운영·위생 관리 등 자주 묻는 질문 모음.",
+               0, "/faq.html", body))
+
+
+def build_legal_pages() -> None:
+    privacy = """
+<section>
+  <div class="container">
+    <p class="crumbs"><a href="index.html">홈</a> &raquo; 개인정보처리방침</p>
+    <h1>개인정보처리방침</h1>
+    <div class="prose">
+      <h3>1. 수집 항목</h3>
+      <p>예약을 위한 휴대전화번호, 방문 주소(또는 호텔명·객실번호), 카카오톡 ID.</p>
+      <h3>2. 수집 목적</h3>
+      <p>출장 예약 응대 및 관리사 안내, 서비스 품질 관리.</p>
+      <h3>3. 보관 기간</h3>
+      <p>수집일로부터 30일간 암호화 보관한 후 자동 파기합니다.</p>
+      <h3>4. 제3자 제공</h3>
+      <p>법적 의무를 제외하고는 어떠한 제3자에게도 제공하지 않습니다.</p>
+      <h3>5. 이용자 권리</h3>
+      <p>대표 전화 또는 카카오톡을 통해 즉시 삭제·열람·정정을 요청하실 수 있습니다.</p>
+    </div>
+  </div>
+</section>
+"""
+    terms = """
+<section>
+  <div class="container">
+    <p class="crumbs"><a href="index.html">홈</a> &raquo; 이용약관</p>
+    <h1>이용약관</h1>
+    <div class="prose">
+      <h3>1. 서비스 정의</h3>
+      <p>본 서비스는 합법적인 출장 마사지(스웨디시·타이·아로마·스포츠·림프) 예약 중개 및 운영을 의미합니다.</p>
+      <h3>2. 예약 및 결제</h3>
+      <p>홈페이지에 표시된 금액 외 추가 청구는 없으며, 결제는 서비스 종료 후 진행합니다.</p>
+      <h3>3. 취소 및 환불</h3>
+      <p>관리사 출발 전까지는 무료 취소 가능, 출발 후 취소 시 출장비 일부를 청구할 수 있습니다.</p>
+      <h3>4. 금지 행위</h3>
+      <p>관리사에 대한 폭언·성희롱·위협 행위 시 즉시 서비스가 중단되며 법적 조치를 취할 수 있습니다.</p>
+    </div>
+  </div>
+</section>
+"""
+    write(ROOT / "privacy.html",
+          page("개인정보처리방침",
+               f"{BRAND['name']} 개인정보 수집·이용·파기 안내.",
+               0, "/privacy.html", privacy))
+    write(ROOT / "terms.html",
+          page("이용약관",
+               f"{BRAND['name']} 서비스 이용약관.",
+               0, "/terms.html", terms))
+
+
+def build_area_hub() -> None:
+    groups = {}
+    for r in REGIONS:
+        groups.setdefault(r["group"], []).append(r)
+
+    sections_html = []
+    for group, regions in groups.items():
+        cards = []
+        for r in regions:
+            cards.append(
+                f'<a class="card" href="{r["slug"]}/index.html">'
+                f'<h3>{r["name"]}</h3>'
+                f'<p>{r["blurb"]}</p>'
+                f'<p style="margin-top:8px;font-size:12px;color:var(--color-text-dim);">'
+                f'{len(r["dongs"])}개 동 페이지</p>'
+                f'</a>'
+            )
+        sections_html.append(
+            f'<h2 style="margin-top:36px;">{group}</h2>'
+            f'<div class="grid cols-3">{"".join(cards)}</div>'
+        )
+
+    body = f"""
+<section>
+  <div class="container">
+    <p class="crumbs"><a href="../../index.html">홈</a> &raquo; 지역 안내</p>
+    <h1>부산 지역별 출장 마사지 안내</h1>
+    <div class="prose">
+      <p>부산광역시 15개 구 + 1개 군, 총 <b>16개 구·군 / 약 100여 개 동</b>에서
+      {BRAND['name']} 출장 마사지를 이용하실 수 있습니다. 원하는 지역을 선택해 주세요.</p>
+    </div>
+    {''.join(sections_html)}
+  </div>
+</section>
+"""
+    write(ROOT / "area" / "busan" / "index.html",
+          page("부산 지역 안내",
+               "해운대구·서면(부산진구)·광안리(수영구)·기장군 등 부산 16개 구·군 전 지역 출장 마사지 안내.",
+               2, "/area/busan/index.html", body))
+
+
+def district_phrasing(district: dict, idx: int) -> tuple[str, str]:
+    """구별 페이지에 변화를 주기 위한 도입/마무리 문구를 인덱스 기반으로 변형."""
+    intros = [
+        f"{district['name']}은(는) 부산 {district['group']}의 핵심 지역으로, {BRAND['name']}이(가) 24시간 출장 서비스를 제공하고 있습니다.",
+        f"{BRAND['name']}은(는) {district['name']} 전역에 평균 30분 내 도착하는 출장 마사지를 운영합니다.",
+        f"부산 {district['name']}에서 스웨디시·타이·아로마 등 5종 코스를 호텔·자택까지 출장해드립니다.",
+        f"호텔, 오피스텔, 펜션 어디든 — {district['name']} 안에서는 {BRAND['name']}의 출장 응대 시간이 가장 빠릅니다.",
+    ]
+    outros = [
+        f"{district['name']} 출장 예약은 24시간 전화 {BRAND['phone_display']} 또는 카카오톡 {BRAND['kakao']}로 가능합니다.",
+        f"{district['name']} 내 어느 동이든 도착 시간을 사전에 안내드리니, 편하게 문의 주세요.",
+        f"{district['name']} 모든 동에서 출장비는 무료입니다. 정찰 요금만 결제하시면 됩니다.",
+    ]
+    return intros[idx % len(intros)], outros[idx % len(outros)]
+
+
+def build_district_pages() -> None:
+    for idx, r in enumerate(REGIONS):
+        intro, outro = district_phrasing(r, idx)
+        dong_cards = []
+        for d in r["dongs"]:
+            landmarks = ", ".join(d["landmarks"][:3])
+            dong_cards.append(
+                f'<a class="card" href="{d["slug"]}/index.html">'
+                f'<h3>{d["name"]} 출장 마사지</h3>'
+                f'<p>{landmarks}</p>'
+                f'<p style="margin-top:6px;font-size:12px;color:var(--color-text-dim);">'
+                f'서면에서 약 {d["minutes_from_seomyeon"]}분</p>'
+                f'</a>'
+            )
+
+        course_table_rows = "".join(
+            f'<tr><td>{c["name"]}</td><td class="price">{c["p60"]}</td>'
+            f'<td class="price">{c["p90"]}</td><td class="price">{c["p120"]}</td></tr>'
+            for c in COURSES
+        )
+
+        body = f"""
+<section>
+  <div class="container">
+    <p class="crumbs"><a href="../../../index.html">홈</a> &raquo;
+       <a href="../index.html">지역 안내</a> &raquo; {r['name']}</p>
+    <h1>{r['name']} 출장 마사지 — {BRAND['name']}</h1>
+    <div class="prose">
+      <p>{intro}</p>
+      <p>{r['blurb']}</p>
+
+      <h3>{r['name']} 동 선택</h3>
+    </div>
+    <div class="grid cols-3" style="margin-top:14px;">{''.join(dong_cards)}</div>
+
+    <div class="prose" style="margin-top:32px;">
+      <h3>{r['name']} 요금</h3>
+    </div>
+    <table class="price-table" style="margin-top:8px;">
+      <thead><tr><th>코스</th><th>60분</th><th>90분</th><th>120분</th></tr></thead>
+      <tbody>{course_table_rows}</tbody>
+    </table>
+
+    <div class="prose" style="margin-top:24px;">
+      <p>{outro}</p>
+      <p>
+        <a class="btn primary" href="tel:{BRAND['phone_tel']}">📞 {BRAND['phone_display']}</a>
+        <a class="btn kakao" href="../../../booking.html">💬 예약/문의</a>
+      </p>
+    </div>
+  </div>
+</section>
+"""
+        canonical = f"/area/busan/{r['slug']}/index.html"
+        title = f"{r['name']} 출장 마사지 24시간"
+        desc = f"부산 {r['name']} 전체 동에서 24시간 출장 마사지 가능. {r['blurb'][:80]}"
+        write(ROOT / "area" / "busan" / r["slug"] / "index.html",
+              page(title, desc, 3, canonical, body))
+
+        # Build dong pages
+        for di, d in enumerate(r["dongs"]):
+            build_dong_page(r, d, di)
+
+
+def build_dong_page(district: dict, dong: dict, di: int) -> None:
+    """동별 페이지. 랜드마크·소요시간·인근 숙소를 활용해 문구를 변형."""
+    landmarks = dong["landmarks"]
+    lodging = dong["lodging"]
+    minutes = dong["minutes_from_seomyeon"]
+
+    # 다양한 도입 문구 (인덱스 기반 4종)
+    intros = [
+        f"{dong['name']}은(는) {district['name']}에 속한 지역으로, {landmarks[0]}을(를) 중심으로 한 생활·관광 상권이 형성되어 있습니다.",
+        f"부산 {district['name']} {dong['name']} 일대는 {landmarks[0]}·{landmarks[-1] if len(landmarks) > 1 else landmarks[0]}이(가) 자리한 곳으로, 호텔과 오피스텔이 함께 어우러져 출장 의뢰가 많습니다.",
+        f"{dong['name']} 지역은 서면에서 차량으로 약 {minutes}분 거리에 위치해 {BRAND['name']} 관리사가 빠르게 이동할 수 있는 권역입니다.",
+        f"{landmarks[0]}을(를) 비롯한 {dong['name']}의 주요 랜드마크 인근까지 {BRAND['name']} 24시간 출장 마사지가 가능합니다.",
+    ]
+
+    # 사용 시나리오 변형
+    scenarios = [
+        f"{lodging[0]} 같은 숙소에서 체크인 후 곧바로 마사지를 받고 싶을 때",
+        f"{landmarks[0]} 관광을 마치고 숙소에 돌아와 피로를 풀고 싶을 때",
+        f"{dong['name']} 오피스텔에 거주하시면서 정기적인 케어를 원하실 때",
+        f"심야 비행기로 도착해 {dong['name']} 인근 호텔에서 쉬고 싶을 때",
+    ]
+
+    course_cards = "".join(
+        f'<div class="card"><h3>{c["name"]}</h3><p>{c["desc"]}</p>'
+        f'<p style="margin-top:8px;color:var(--color-accent);font-weight:700;">'
+        f'60분 {c["p60"]} · 90분 {c["p90"]} · 120분 {c["p120"]}</p></div>'
+        for c in COURSES
+    )
+
+    landmark_list = "".join(f"<li>{lm}</li>" for lm in landmarks)
+    lodging_list = "".join(f"<li>{lo}</li>" for lo in lodging)
+
+    intro = intros[di % len(intros)]
+    scenario = scenarios[di % len(scenarios)]
+
+    body = f"""
+<section>
+  <div class="container">
+    <p class="crumbs">
+      <a href="../../../../index.html">홈</a> &raquo;
+      <a href="../../index.html">지역 안내</a> &raquo;
+      <a href="../index.html">{district['name']}</a> &raquo; {dong['name']}
+    </p>
+    <h1>{dong['name']} 출장 마사지 — {BRAND['name']}</h1>
+    <div class="prose">
+      <p>{intro} {BRAND['name']}은(는) {dong['name']} 전 구역에 평균 30분 내 도착하여 스웨디시·타이·아로마·스포츠·림프 코스를 제공합니다.</p>
+
+      <div class="info-grid">
+        <div class="item"><b>위치</b><span>부산광역시 {district['name']} {dong['name']}</span></div>
+        <div class="item"><b>서면에서 소요시간</b><span>차량 기준 약 {minutes}분</span></div>
+        <div class="item"><b>대표 랜드마크</b><span>{', '.join(landmarks[:2])}</span></div>
+        <div class="item"><b>인근 숙소</b><span>{', '.join(lodging[:2])}</span></div>
+      </div>
+
+      <h3>{dong['name']} 추천 코스</h3>
+    </div>
+    <div class="grid cols-3" style="margin-top:12px;">{course_cards}</div>
+
+    <div class="prose" style="margin-top:32px;">
+      <h3>{dong['name']} 주변 정보</h3>
+      <p><b>랜드마크</b></p>
+      <ul>{landmark_list}</ul>
+      <p><b>인근 호텔/숙소</b></p>
+      <ul>{lodging_list}</ul>
+
+      <h3>이런 분께 추천드립니다</h3>
+      <ul>
+        <li>{scenario}</li>
+        <li>{dong['name']} 내 호텔 객실, 펜션, 오피스텔에서 편하게 받고 싶으신 분</li>
+        <li>이동 시간을 아끼고 휴식에 집중하고 싶으신 분</li>
+      </ul>
+
+      <h3>{dong['name']} 출장 예약</h3>
+      <p>전화 또는 카카오톡 모두 24시간 응대합니다. {dong['name']} 정확한 주소(호텔명/객실번호 또는 동·호수)를 알려주시면 도착 예정시간을 즉시 안내드립니다.</p>
+      <p>
+        <a class="btn primary" href="tel:{BRAND['phone_tel']}">📞 {BRAND['phone_display']}</a>
+        <a class="btn kakao" href="../../../../booking.html">💬 예약/문의 페이지</a>
+      </p>
+    </div>
+  </div>
+</section>
+"""
+    canonical = f"/area/busan/{district['slug']}/{dong['slug']}/index.html"
+    title = f"{dong['name']} 출장 마사지 24시간 — {district['name']}"
+    desc = f"부산 {district['name']} {dong['name']} 출장 마사지. {', '.join(landmarks[:2])} 인근 호텔·오피스텔까지 평균 30분 도착, 스웨디시·타이·아로마 5종 코스."
+    write(ROOT / "area" / "busan" / district["slug"] / dong["slug"] / "index.html",
+          page(title, desc, 4, canonical, body))
+
+
+def build_sitemap() -> None:
+    urls = [
+        "/index.html", "/about.html", "/services.html", "/pricing.html",
+        "/reviews.html", "/booking.html", "/faq.html",
+        "/privacy.html", "/terms.html",
+        "/area/busan/index.html",
+    ]
+    for r in REGIONS:
+        urls.append(f"/area/busan/{r['slug']}/index.html")
+        for d in r["dongs"]:
+            urls.append(f"/area/busan/{r['slug']}/{d['slug']}/index.html")
+
+    today = date.today().isoformat()
+    body = ['<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in urls:
+        body.append(f"  <url><loc>{SITE_URL}{u}</loc><lastmod>{today}</lastmod></url>")
+    body.append("</urlset>")
+    write(ROOT / "sitemap.xml", "\n".join(body))
+
+    robots = f"""User-agent: *
+Allow: /
+Sitemap: {SITE_URL}/sitemap.xml
+"""
+    write(ROOT / "robots.txt", robots)
+
+
+def main() -> None:
+    build_index()
+    build_about()
+    build_services()
+    build_pricing()
+    build_reviews()
+    build_booking()
+    build_faq()
+    build_legal_pages()
+    build_area_hub()
+    build_district_pages()
+    build_sitemap()
+
+    # 통계 출력
+    total_dongs = sum(len(r["dongs"]) for r in REGIONS)
+    print("Build complete.")
+    print(f"  - 메인 페이지: 9")
+    print(f"  - 지역 허브: 1")
+    print(f"  - 구·군 페이지: {len(REGIONS)}")
+    print(f"  - 동 페이지: {total_dongs}")
+    print(f"  - 총 페이지: {9 + 1 + len(REGIONS) + total_dongs}")
+
+
+if __name__ == "__main__":
+    main()
