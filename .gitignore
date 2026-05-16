@@ -3,3 +3,10 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+
+# Firebase (예정) — 로컬 환경 / 비밀
+firebase/.firebase/
+firebase/functions/node_modules/
+firebase/serviceAccountKey.json
+firebase/.env
+firebase/.env.local

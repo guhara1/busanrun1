@@ -19,6 +19,10 @@ from datetime import date
 
 ROOT = Path(__file__).parent.resolve()
 DATA_PATH = ROOT / "data" / "districts.json"
+# 정적 사이트 산출물은 /public/에만 작성한다.
+# /admin/, /firebase/는 추후 관리자/백엔드용으로 별도 분리되어 빌드 대상이 아니다.
+OUT = ROOT / "public"
+ASSETS_SRC = ROOT / "assets"
 
 with DATA_PATH.open(encoding="utf-8") as f:
     DATA = json.load(f)
@@ -67,6 +71,14 @@ def rel_root(depth: int) -> str:
 def write(out_path: Path, html: str) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(html, encoding="utf-8")
+
+
+def copy_assets() -> None:
+    """assets/를 public/assets/로 미러링."""
+    dst = OUT / "assets"
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(ASSETS_SRC, dst)
 
 
 def head(title: str, description: str, depth: int, canonical_path: str) -> str:
@@ -259,7 +271,7 @@ def build_index() -> None:
   </div>
 </section>
 """
-    write(ROOT / "index.html",
+    write(OUT / "index.html",
           page("부산 출장마사지 24시간 — 스웨디시·타이·아로마",
                f"{BRAND['name']}은(는) 부산 전 지역 24시간 출장 마사지 서비스입니다. 해운대·서면·광안리·기장까지 평균 30분 도착, 자격 보유 관리사가 방문합니다.",
                0, "/index.html", body))
@@ -308,7 +320,7 @@ def build_about() -> None:
   </div>
 </section>
 """
-    write(ROOT / "about.html",
+    write(OUT / "about.html",
           page("업체소개",
                f"{BRAND['name']} 사업자 정보, 대표 인사말, 관리사 채용 기준과 운영 원칙을 안내합니다.",
                0, "/about.html", body))
@@ -346,7 +358,7 @@ def build_services() -> None:
   </div>
 </section>
 """
-    write(ROOT / "services.html",
+    write(OUT / "services.html",
           page("서비스 안내",
                "스웨디시·타이·아로마·스포츠·림프 5종 코스. 60·90·120분 시간 선택, 부산 전 지역 평균 30분 도착.",
                0, "/services.html", body))
@@ -389,7 +401,7 @@ def build_pricing() -> None:
   </div>
 </section>
 """
-    write(ROOT / "pricing.html",
+    write(OUT / "pricing.html",
           page("요금 안내",
                "코스별·시간별 정찰 요금표. 부산 16개 구·군 출장비 무료, 표시 금액 외 추가 비용 없음.",
                0, "/pricing.html", body))
@@ -434,7 +446,7 @@ def build_reviews() -> None:
   </div>
 </section>
 """
-    write(ROOT / "reviews.html",
+    write(OUT / "reviews.html",
           page("이용 후기",
                "부산 출장 마사지 실제 이용 후기 모음. 지역·코스·날짜를 공개합니다.",
                0, "/reviews.html", body))
@@ -477,7 +489,7 @@ def build_booking() -> None:
   </div>
 </section>
 """
-    write(ROOT / "booking.html",
+    write(OUT / "booking.html",
           page("예약/문의",
                f"전화 {BRAND['phone_display']} 또는 카카오톡 {BRAND['kakao']}로 24시간 예약. 부산 전 지역 평균 30분 도착.",
                0, "/booking.html", body))
@@ -508,7 +520,7 @@ def build_faq() -> None:
   </div>
 </section>
 """
-    write(ROOT / "faq.html",
+    write(OUT / "faq.html",
           page("공지 / FAQ",
                "결제·출장비·심야 운영·위생 관리 등 자주 묻는 질문 모음.",
                0, "/faq.html", body))
@@ -553,11 +565,11 @@ def build_legal_pages() -> None:
   </div>
 </section>
 """
-    write(ROOT / "privacy.html",
+    write(OUT / "privacy.html",
           page("개인정보처리방침",
                f"{BRAND['name']} 개인정보 수집·이용·파기 안내.",
                0, "/privacy.html", privacy))
-    write(ROOT / "terms.html",
+    write(OUT / "terms.html",
           page("이용약관",
                f"{BRAND['name']} 서비스 이용약관.",
                0, "/terms.html", terms))
@@ -598,7 +610,7 @@ def build_area_hub() -> None:
   </div>
 </section>
 """
-    write(ROOT / "area" / "busan" / "index.html",
+    write(OUT / "area" / "busan" / "index.html",
           page("부산 지역 안내",
                "해운대구·서면(부산진구)·광안리(수영구)·기장군 등 부산 16개 구·군 전 지역 출장 마사지 안내.",
                2, "/area/busan/index.html", body))
@@ -676,7 +688,7 @@ def build_district_pages() -> None:
         canonical = f"/area/busan/{r['slug']}/index.html"
         title = f"{r['name']} 출장 마사지 24시간"
         desc = f"부산 {r['name']} 전체 동에서 24시간 출장 마사지 가능. {r['blurb'][:80]}"
-        write(ROOT / "area" / "busan" / r["slug"] / "index.html",
+        write(OUT / "area" / "busan" / r["slug"] / "index.html",
               page(title, desc, 3, canonical, body))
 
         # Build dong pages
@@ -769,7 +781,7 @@ def build_dong_page(district: dict, dong: dict, di: int) -> None:
     canonical = f"/area/busan/{district['slug']}/{dong['slug']}/index.html"
     title = f"{dong['name']} 출장 마사지 24시간 — {district['name']}"
     desc = f"부산 {district['name']} {dong['name']} 출장 마사지. {', '.join(landmarks[:2])} 인근 호텔·오피스텔까지 평균 30분 도착, 스웨디시·타이·아로마 5종 코스."
-    write(ROOT / "area" / "busan" / district["slug"] / dong["slug"] / "index.html",
+    write(OUT / "area" / "busan" / district["slug"] / dong["slug"] / "index.html",
           page(title, desc, 4, canonical, body))
 
 
@@ -791,16 +803,18 @@ def build_sitemap() -> None:
     for u in urls:
         body.append(f"  <url><loc>{SITE_URL}{u}</loc><lastmod>{today}</lastmod></url>")
     body.append("</urlset>")
-    write(ROOT / "sitemap.xml", "\n".join(body))
+    write(OUT / "sitemap.xml", "\n".join(body))
 
     robots = f"""User-agent: *
 Allow: /
 Sitemap: {SITE_URL}/sitemap.xml
 """
-    write(ROOT / "robots.txt", robots)
+    write(OUT / "robots.txt", robots)
 
 
 def main() -> None:
+    OUT.mkdir(exist_ok=True)
+    copy_assets()
     build_index()
     build_about()
     build_services()
