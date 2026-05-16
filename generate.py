@@ -19,9 +19,9 @@ from datetime import date
 
 ROOT = Path(__file__).parent.resolve()
 DATA_PATH = ROOT / "data" / "districts.json"
-# 정적 사이트 산출물은 /public/에만 작성한다.
-# /admin/, /firebase/는 추후 관리자/백엔드용으로 별도 분리되어 빌드 대상이 아니다.
-OUT = ROOT / "public"
+# 정적 사이트 산출물을 리포 루트에 직접 작성한다 (Cloudflare Pages build output = /).
+# assets/, data/ 는 이미 루트에 소스로 존재 → generate.py가 별도 복사 안 함.
+OUT = ROOT
 ASSETS_SRC = ROOT / "assets"
 
 with DATA_PATH.open(encoding="utf-8") as f:
@@ -74,23 +74,13 @@ def write(out_path: Path, html: str) -> None:
 
 
 def copy_assets() -> None:
-    """assets/를 public/assets/로 미러링."""
-    dst = OUT / "assets"
-    if dst.exists():
-        shutil.rmtree(dst)
-    shutil.copytree(ASSETS_SRC, dst)
+    """평탄 구조에서는 assets/가 이미 루트에 있으므로 no-op."""
+    pass
 
 
 def copy_runtime_data() -> None:
-    """런타임에 클라이언트 JS가 fetch해야 하는 데이터 파일을 public/data/로 복사.
-
-    districts.json은 빌드 시점에만 쓰므로 복사하지 않는다.
-    ads.json만 복사 — ad-loader가 매 페이지 로드 때 fetch한다.
-    """
-    src = ROOT / "data" / "ads.json"
-    dst_dir = OUT / "data"
-    dst_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(src, dst_dir / "ads.json")
+    """평탄 구조에서는 data/ads.json이 이미 루트에 있으므로 no-op."""
+    pass
 
 
 def head(title: str, description: str, depth: int, canonical_path: str) -> str:
