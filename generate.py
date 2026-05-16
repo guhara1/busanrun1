@@ -81,6 +81,18 @@ def copy_assets() -> None:
     shutil.copytree(ASSETS_SRC, dst)
 
 
+def copy_runtime_data() -> None:
+    """런타임에 클라이언트 JS가 fetch해야 하는 데이터 파일을 public/data/로 복사.
+
+    districts.json은 빌드 시점에만 쓰므로 복사하지 않는다.
+    ads.json만 복사 — ad-loader가 매 페이지 로드 때 fetch한다.
+    """
+    src = ROOT / "data" / "ads.json"
+    dst_dir = OUT / "data"
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dst_dir / "ads.json")
+
+
 def head(title: str, description: str, depth: int, canonical_path: str) -> str:
     root = rel_root(depth)
     return f"""<!doctype html>
@@ -97,6 +109,7 @@ def head(title: str, description: str, depth: int, canonical_path: str) -> str:
 <meta property="og:type" content="website" />
 <meta property="og:url" content="{SITE_URL}{canonical_path}" />
 <meta property="og:site_name" content="{BRAND['name']}" />
+<meta name="ads-data-url" content="{root}data/ads.json" />
 <link rel="stylesheet" href="{root}assets/css/style.css" />
 </head>
 <body>
@@ -188,7 +201,8 @@ def footer(depth: int) -> str:
         </p>
         <p style="margin-top:8px;">
           <a href="{root}privacy.html">개인정보처리방침</a> ·
-          <a href="{root}terms.html">이용약관</a>
+          <a href="{root}terms.html">이용약관</a> ·
+          <a href="{root}ad-policy.html">광고 정책</a>
         </p>
       </div>
     </div>
@@ -598,6 +612,138 @@ def build_legal_pages() -> None:
                0, "/terms.html", terms))
 
 
+def build_ad_policy() -> None:
+    """광고주 대상 정책 페이지. 가격 부분은 [TBD] placeholder로 비워둠."""
+    body = f"""
+<section>
+  <div class="container">
+    <p class="crumbs"><a href="index.html">홈</a> &raquo; 광고 정책</p>
+    <h1>광고 정책</h1>
+    <div class="prose">
+      <p>{BRAND['name']}은(는) 부산 지역 사업자분들께 공정하고 투명한 광고 게재 환경을
+      제공합니다. 본 페이지는 광고주분들과 사이트 방문자분들 모두를 위한 약속입니다.</p>
+
+      <h3>1. 노출 정책</h3>
+      <p><b>모든 광고는 100% 노출됩니다.</b> 본 사이트는 광고 노출 순서를 방문마다
+      랜덤하게 변경합니다. 모든 광고는 공평한 노출 기회를 갖습니다.
+      priority 등급별로 위치 그룹이 나뉘며, 같은 등급 내에서는 완전히 랜덤한
+      순서로 표시됩니다.</p>
+      <ul>
+        <li>페이지 로드 시마다 동일 등급 광고 사이의 순서가 새로 섞입니다 (Fisher-Yates 셔플).</li>
+        <li>특정 광고만 항상 상단에 노출되거나 하단으로 밀려나는 일은 발생하지 않습니다.</li>
+        <li>같은 슬롯에 활성 광고가 자리수보다 많을 경우, 자리를 추가로 늘려 모든 광고를 표시합니다(드롭 없음).</li>
+      </ul>
+
+      <h3>2. 등급별 차이</h3>
+      <p>광고는 3개 등급으로 운영됩니다. 등급은 노출 우선순위(<code>priority</code>)에 따라 결정되며,
+      등급별 위치·가격이 차등 적용됩니다.</p>
+      <table class="price-table">
+        <thead>
+          <tr><th>등급</th><th>priority</th><th>대상 슬롯</th><th>특징</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b style="color:var(--color-accent);">프리미엄</b></td>
+            <td>1</td>
+            <td>메인 hero, 메인 mid 우선, 구·동 mid·strip 상위</td>
+            <td>가장 잘 보이는 위치 그룹에서 우선 배치 후 그룹 내 셔플</td>
+          </tr>
+          <tr>
+            <td><b style="color:var(--color-accent-2);">일반</b></td>
+            <td>2</td>
+            <td>메인 mid 후순위, 구·동 mid·strip 중위</td>
+            <td>프리미엄 다음 그룹에서 셔플 노출</td>
+          </tr>
+          <tr>
+            <td><b>베이직</b></td>
+            <td>3</td>
+            <td>구·동 strip 위주</td>
+            <td>가장 합리적 가격, 같은 등급 내 셔플 노출</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>3. 가격 안내</h3>
+      <p>아래 표는 광고 슬롯별 기본 가격 안내입니다.
+      <em>운영 시작 전 가격 정책 확정 시 업데이트 예정.</em></p>
+      <table class="price-table">
+        <thead>
+          <tr><th>슬롯 위치</th><th>크기</th><th>등급</th><th>월 게재 가격</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>메인 hero (최상단 대형 배너)</td><td>1200×360</td><td>프리미엄</td><td class="price">[TBD]</td></tr>
+          <tr><td>메인 mid (중단 카드 3구역)</td><td>600×360</td><td>프리미엄·일반</td><td class="price">[TBD]</td></tr>
+          <tr><td>구·군 mid (구별 페이지 중단)</td><td>600×360</td><td>일반</td><td class="price">[TBD]</td></tr>
+          <tr><td>구·군 strip (구별 페이지 하단 띠)</td><td>800×200</td><td>일반·베이직</td><td class="price">[TBD]</td></tr>
+          <tr><td>동 strip (동별 페이지 띠)</td><td>800×200</td><td>베이직</td><td class="price">[TBD]</td></tr>
+        </tbody>
+      </table>
+      <p><small>모든 가격은 부가세 별도 · 최소 게재 기간 1개월 · 분기/연간 결제 시 별도 협의.</small></p>
+
+      <h3>4. 결제 / 환불 정책</h3>
+      <ul>
+        <li><b>결제</b>: 게재 시작 전 선결제(계좌이체). 결제 확인 후 다음 영업일 내 게재 시작.</li>
+        <li><b>환불</b>: 게재 시작 전 100% 환불. 게재 시작 후 중도 해지 시 잔여일 기준 일할 환불 (단, 최소 1개월 게재료는 환불 대상 제외).</li>
+        <li><b>증빙</b>: 모든 결제는 사업자 세금계산서 또는 현금영수증 발행 가능.</li>
+        <li><b>노출 누락 보상</b>: 사이트 장애로 24시간 이상 노출이 불가했을 경우 동일 기간 무상 연장.</li>
+      </ul>
+
+      <h3>5. 광고 거부 사유</h3>
+      <p>다음에 해당하는 광고는 사전 협의 없이 게재가 거부되거나 게재 중 중단될 수 있습니다.</p>
+      <ul>
+        <li>불법 영업장(미신고 마사지업소, 성매매 알선 등) 광고</li>
+        <li>허위·과장·기만 표현이 명백한 광고 (예: 가격·자격증·후기 조작)</li>
+        <li>경쟁 업체 비방·악의적 비교 광고</li>
+        <li>의료법·표시광고법·풍속영업법 등 관련 법령 위반 우려가 있는 광고</li>
+        <li>본 사이트 또는 다른 광고주의 평판을 훼손할 우려가 있는 광고</li>
+        <li>이미지·문구가 미풍양속을 해치는 광고</li>
+      </ul>
+
+      <h3>6. 광고 게재 책임</h3>
+      <p><b>광고 내용에 대한 책임은 전적으로 광고주에게 있습니다.</b></p>
+      <ul>
+        <li>광고에 표시된 가격·서비스·자격증·연락처의 정확성은 광고주가 보장합니다.</li>
+        <li>광고로 인해 발생한 소비자 분쟁·민원은 광고주가 직접 해결합니다.</li>
+        <li>{BRAND['name']}은(는) 광고 매개자로서 게재 거부·중단 권한만 행사하며, 광고 내용에 대한 법적 책임을 부담하지 않습니다.</li>
+        <li>다만 명백한 허위·불법 광고를 인지했을 때는 즉시 게재를 중단합니다.</li>
+      </ul>
+
+      <h3>7. 신청 방법</h3>
+      <p>아래 절차로 광고 게재를 신청하실 수 있습니다.</p>
+      <ol>
+        <li>텔레그램 <a href="{BRAND['telegram_url']}" target="_blank" rel="noopener"><b>{BRAND['telegram_handle']}</b></a>으로 문의 (또는 사이트 우측 "광고 문의" 버튼)</li>
+        <li>희망 슬롯·기간·이미지 전달</li>
+        <li>견적 안내 → 결제 → 다음 영업일 게재 시작</li>
+      </ol>
+      <p>이미지 권장 사이즈:</p>
+      <ul>
+        <li>hero: 1200 × 360 px (가로형 대형)</li>
+        <li>mid: 600 × 360 px (정사각형에 가까운 카드)</li>
+        <li>strip: 800 × 200 px (가로 띠)</li>
+      </ul>
+      <p>JPG · PNG · WebP 모두 지원. 파일 크기 1MB 이하 권장.</p>
+
+      <h3>8. 분쟁 발생 시 처리 방안</h3>
+      <ul>
+        <li><b>1차 — 협의</b>: 광고주·{BRAND['name']} 간 텔레그램 또는 전화로 우선 협의.</li>
+        <li><b>2차 — 서면 통지</b>: 협의 불가 시 양 당사자 간 서면(이메일 포함) 통지로 입장 정리.</li>
+        <li><b>3차 — 조정·소송</b>: 「전자상거래법」「표시광고법」 등 관련 법령에 따른 분쟁조정위원회 조정 또는 부산지방법원을 관할 법원으로 한다.</li>
+        <li>광고 게재 후 발생한 소비자 민원은 광고주에게 직접 전달되며, 본 사이트는 연락 중개 외 책임을 지지 않습니다.</li>
+      </ul>
+
+      <h3>문의</h3>
+      <p>광고 게재·정책 문의: 텔레그램 <a href="{BRAND['telegram_url']}" target="_blank" rel="noopener"><b>{BRAND['telegram_handle']}</b></a> · 전화 <a href="tel:{BRAND['phone_tel']}">{BRAND['phone_display']}</a></p>
+      <p><small>본 정책은 운영 상황에 따라 사전 통지 없이 변경될 수 있으며, 변경 시 본 페이지에 즉시 반영됩니다. 최종 갱신: {date.today().isoformat()}</small></p>
+    </div>
+  </div>
+</section>
+"""
+    write(OUT / "ad-policy.html",
+          page("광고 정책",
+               f"{BRAND['name']} 광고 게재 정책 — 노출 정책, 등급별 차이, 가격 안내, 결제·환불, 거부 사유, 게재 책임, 신청 방법, 분쟁 처리.",
+               0, "/ad-policy.html", body))
+
+
 def build_area_hub() -> None:
     groups = {}
     for r in REGIONS:
@@ -822,7 +968,7 @@ def build_sitemap() -> None:
     urls = [
         "/index.html", "/about.html", "/services.html", "/pricing.html",
         "/reviews.html", "/booking.html", "/faq.html",
-        "/privacy.html", "/terms.html",
+        "/privacy.html", "/terms.html", "/ad-policy.html",
         "/area/busan/index.html",
     ]
     for r in REGIONS:
@@ -848,6 +994,7 @@ Sitemap: {SITE_URL}/sitemap.xml
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     copy_assets()
+    copy_runtime_data()
     build_index()
     build_about()
     build_services()
@@ -856,6 +1003,7 @@ def main() -> None:
     build_booking()
     build_faq()
     build_legal_pages()
+    build_ad_policy()
     build_area_hub()
     build_district_pages()
     build_sitemap()
@@ -863,7 +1011,7 @@ def main() -> None:
     # 통계 출력
     total_dongs = sum(len(r["dongs"]) for r in REGIONS)
     print("Build complete.")
-    print(f"  - 메인 페이지: 9")
+    print(f"  - 메인 페이지: 10 (광고 정책 포함)")
     print(f"  - 지역 허브: 1")
     print(f"  - 구·군 페이지: {len(REGIONS)}")
     print(f"  - 동 페이지: {total_dongs}")

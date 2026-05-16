@@ -229,7 +229,143 @@ a.card:hover { border-color: var(--color-accent); text-decoration: none; }
 .ad-slot--hero  { min-height: 200px; }
 .ad-slot--mid   { min-height: 240px; }
 .ad-slot--strip { min-height: 110px; }
-/* 광고 카드 실제 스타일은 3단계 ad-loader에서 정의 */
+
+/* ─────── 광고 그리드 (슬롯별 레이아웃) ─────── */
+.ad-grid { display: grid; gap: 16px; }
+.ad-grid--hero  { grid-template-columns: 1fr; }
+.ad-grid--mid   { grid-template-columns: repeat(3, 1fr); }
+.ad-grid--strip { grid-template-columns: 1fr; }
+@media (max-width: 860px) { .ad-grid--mid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .ad-grid--mid { grid-template-columns: 1fr; } }
+
+/* ─────── Case 1: 실제 광고 카드 (.ad-card) ─────── */
+/* 진한 배경 + 실선 테두리 — "이건 실제 광고예요" */
+.ad-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--color-text);
+  transition: border-color .15s ease, transform .15s ease;
+}
+.ad-card:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+.ad-card-image {
+  position: relative;
+  background: var(--color-surface-2);
+  aspect-ratio: 5 / 3;
+  overflow: hidden;
+}
+.ad-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ad-badge {
+  position: absolute;
+  top: 10px; left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+.ad-card-body { padding: 14px 16px 16px; }
+.ad-card-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+.ad-card-advertiser {
+  display: block;
+  font-size: 12px;
+  color: var(--color-text-dim);
+  margin-bottom: 8px;
+}
+.ad-card-cta {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+/* hero/strip은 가로형 레이아웃 (이미지 + 텍스트 좌우 분할) */
+.ad-card--hero, .ad-card--strip { flex-direction: row; align-items: stretch; }
+.ad-card--hero .ad-card-image  { aspect-ratio: auto; flex: 0 0 50%; min-height: 180px; }
+.ad-card--strip .ad-card-image { aspect-ratio: auto; flex: 0 0 240px; min-height: 110px; }
+.ad-card--hero .ad-card-body, .ad-card--strip .ad-card-body {
+  flex: 1; display: flex; flex-direction: column; justify-content: center;
+}
+.ad-card--hero .ad-card-title  { font-size: 22px; line-height: 1.25; }
+.ad-card--strip .ad-card-title { font-size: 16px; }
+@media (max-width: 600px) {
+  .ad-card--hero, .ad-card--strip { flex-direction: column; }
+  .ad-card--hero .ad-card-image, .ad-card--strip .ad-card-image {
+    flex: none; aspect-ratio: 5 / 3; min-height: 0;
+  }
+}
+
+/* ─────── Case 2: 빈 자리 영업 카드 (.ad-card--vacant) ─────── */
+/* 옅은 배경 + 노란 점선 — "광고 자리 모집 중" */
+.ad-card--vacant {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: rgba(255, 209, 102, 0.04);
+  border: 2px dashed var(--color-accent-2);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--color-text-dim);
+  min-height: inherit;
+  padding: 24px 16px;
+  transition: background .15s ease, border-color .15s ease;
+}
+.ad-card--vacant:hover {
+  background: rgba(255, 209, 102, 0.10);
+  border-color: var(--color-accent);
+  text-decoration: none;
+}
+.ad-card-vacant-body { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ad-card-vacant-icon { font-size: 28px; line-height: 1; }
+.ad-card-vacant-title { font-size: 15px; color: var(--color-accent-2); font-weight: 800; }
+.ad-card-vacant-desc { margin: 0; font-size: 13px; color: var(--color-text-dim); }
+.ad-card-vacant-cta {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #229ED9;
+  background: rgba(34, 158, 217, 0.12);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.ad-card--vacant-hero  { min-height: 200px; }
+.ad-card--vacant-mid   { min-height: 240px; }
+.ad-card--vacant-strip { min-height: 110px; }
+
+/* ─────── Case 3: 광고 만석 안내 (.ads-fully-booked) ─────── */
+/* 푸터 직상단의 가는 띠 — "사이트 인기 많아요" 신뢰도 */
+.ads-fully-booked {
+  background: rgba(255, 79, 109, 0.08);
+  border-top: 1px solid rgba(255, 79, 109, 0.25);
+  border-bottom: 1px solid rgba(255, 79, 109, 0.25);
+  padding: 14px 0;
+  font-size: 13px;
+  color: var(--color-text);
+}
+.ads-fully-booked .container { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; text-align: center; }
+.ads-fully-booked .ads-fb-icon { font-size: 16px; }
+.ads-fully-booked a { color: var(--color-accent); font-weight: 700; }
 
 .sticky-cta {
   display: none;
