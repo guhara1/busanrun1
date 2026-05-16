@@ -405,3 +405,218 @@ a.card:hover { border-color: var(--color-accent); text-decoration: none; }
 .prose .info-grid .item b { color: var(--color-text); display: block; margin-bottom: 4px; font-size: 13px; }
 .prose .info-grid .item span { color: var(--color-text-dim); font-size: 14px; }
 @media (max-width: 520px) { .prose .info-grid { grid-template-columns: 1fr; } }
+
+/* ────────────────────────────────────────────────────────────
+   광고 문의 — 플로팅 버튼 + 모달
+   ──────────────────────────────────────────────────────────── */
+
+.floating-cta {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--color-accent-2);
+  color: #1d1d1d;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.35), 0 0 0 4px rgba(255,209,102,0.18);
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.floating-cta:hover { transform: translateY(-2px); }
+.floating-cta:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+
+/* 모바일에서는 sticky-cta 위로 올림 */
+@media (max-width: 720px) {
+  .floating-cta { bottom: 80px; right: 16px; padding: 10px 14px; font-size: 13px; }
+}
+
+/* Body 스크롤 잠금 (모달 열렸을 때) */
+html.modal-open, html.modal-open body { overflow: hidden; }
+
+/* Overlay */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+.modal-overlay[hidden] { display: none; }
+
+/* Container */
+.modal-container {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 28px 24px 24px;
+  margin: auto;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+.modal-container h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.modal-desc {
+  margin: 0 0 18px;
+  color: var(--color-text-dim);
+  font-size: 14px;
+}
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-dim);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.modal-close:hover { color: var(--color-text); background: var(--color-surface-2); }
+.modal-close:focus-visible { outline: 2px solid var(--color-accent); }
+
+/* Form fields */
+.honeypot {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px; height: 1px;
+  opacity: 0; pointer-events: none;
+}
+.field {
+  display: block;
+  margin-bottom: 14px;
+}
+.field-label {
+  display: block;
+  font-size: 13px;
+  color: var(--color-text-dim);
+  margin-bottom: 6px;
+}
+.field-label em {
+  color: var(--color-accent);
+  font-style: normal;
+  margin-left: 2px;
+}
+.field-label small { color: var(--color-text-dim); font-size: 11px; margin-left: 4px; }
+.field input[type="text"],
+.field input[type="tel"],
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 11px 12px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.field textarea { resize: vertical; min-height: 80px; }
+.field select { background-image: linear-gradient(45deg, transparent 50%, var(--color-text-dim) 50%), linear-gradient(135deg, var(--color-text-dim) 50%, transparent 50%); background-position: calc(100% - 16px) center, calc(100% - 11px) center; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 32px; }
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+}
+.field.invalid input,
+.field.invalid select,
+.field.invalid textarea {
+  border-color: #ff5050;
+  background: rgba(255,80,80,0.06);
+}
+
+/* Checkboxes */
+.field-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--color-text-dim);
+  cursor: pointer;
+  user-select: none;
+}
+.field-check input[type="checkbox"] {
+  margin-top: 2px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+.field-check a { color: var(--color-link); text-decoration: underline; }
+.field-check em { color: var(--color-accent); font-style: normal; }
+.field-check.invalid { color: #ff5050; }
+
+/* Error message */
+.form-error {
+  padding: 10px 12px;
+  background: rgba(255,80,80,0.08);
+  border: 1px solid rgba(255,80,80,0.35);
+  color: #ff8080;
+  border-radius: 8px;
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+/* Submit button */
+.form-submit {
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px 16px;
+  font-size: 15px;
+}
+.form-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  filter: none;
+}
+
+/* Success state */
+.modal-success {
+  text-align: center;
+  padding: 32px 0 16px;
+}
+.modal-success-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(72,213,151,0.15);
+  color: #48d597;
+  font-size: 32px;
+  margin: 0 auto 14px;
+}
+.modal-success strong { display: block; font-size: 18px; color: var(--color-text); margin-bottom: 4px; }
+.modal-success p { margin: 0; color: var(--color-text-dim); font-size: 14px; }
+
+/* Mobile tuning */
+@media (max-width: 520px) {
+  .modal-container { padding: 24px 18px 18px; border-radius: 8px; }
+  .modal-container h2 { font-size: 20px; }
+  .field input, .field select, .field textarea { font-size: 16px; } /* iOS 줌 방지 */
+}

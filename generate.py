@@ -164,6 +164,10 @@ def footer(depth: int) -> str:
         f'<li><a href="{root}area/busan/{r["slug"]}/index.html">{r["name"]}</a></li>'
         for r in REGIONS
     )
+    region_options = "".join(
+        f'<option value="{r["name"]}">{r["name"]}</option>'
+        for r in REGIONS
+    )
     return f"""
 <footer class="site-footer">
   <div class="container">
@@ -216,6 +220,73 @@ def footer(depth: int) -> str:
 <div class="sticky-cta">
   <a class="tel" href="tel:{BRAND['phone_tel']}">📞 전화 {BRAND['phone_display']}</a>
   <a class="telegram" href="{BRAND['telegram_url']}" target="_blank" rel="noopener">✈ 텔레그램 상담</a>
+</div>
+
+<button type="button" class="floating-cta" id="open-ad-inquiry"
+        aria-haspopup="dialog" aria-controls="ad-inquiry-modal">
+  <span aria-hidden="true">📢</span><span>광고 문의</span>
+</button>
+
+<div class="modal-overlay" id="ad-inquiry-modal" role="dialog"
+     aria-modal="true" aria-labelledby="ad-inquiry-title" hidden>
+  <div class="modal-container" role="document">
+    <button type="button" class="modal-close" aria-label="닫기">×</button>
+    <h2 id="ad-inquiry-title">📢 광고 문의</h2>
+    <p class="modal-desc">광고 게재 관련 문의를 남겨주시면 사장님이 직접 텔레그램으로 연락드립니다.</p>
+
+    <form id="ad-inquiry-form" novalidate>
+      <input type="text" name="website" class="honeypot"
+             tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <label class="field">
+        <span class="field-label">희망 지역 <em>*</em></span>
+        <select name="region" required>
+          <option value="">선택해주세요</option>
+          {region_options}
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field-label">상호명 <em>*</em></span>
+        <input type="text" name="company" required
+               minlength="2" maxlength="50"
+               placeholder="예: 센텀스파" autocomplete="organization" />
+      </label>
+
+      <label class="field">
+        <span class="field-label">전화번호 <em>*</em></span>
+        <input type="tel" name="phone" required
+               placeholder="010-1234-5678" autocomplete="tel"
+               inputmode="tel" />
+      </label>
+
+      <label class="field">
+        <span class="field-label">문의내용 <small>(선택)</small></span>
+        <textarea name="message" rows="3" maxlength="500"
+                  placeholder="원하시는 슬롯·기간 등 자유롭게 작성해주세요"></textarea>
+      </label>
+
+      <label class="field-check">
+        <input type="checkbox" name="agree_policy" required />
+        <a href="{root}ad-policy.html" target="_blank" rel="noopener">광고 정책</a>에 동의합니다 <em>*</em>
+      </label>
+
+      <label class="field-check">
+        <input type="checkbox" name="agree_privacy" required />
+        <a href="{root}privacy.html" target="_blank" rel="noopener">개인정보 수집·이용</a>에 동의합니다 <em>*</em>
+      </label>
+
+      <div class="form-error" role="alert" hidden></div>
+
+      <button type="submit" class="btn primary form-submit">문의 보내기</button>
+    </form>
+
+    <div class="modal-success" hidden>
+      <div class="modal-success-icon">✓</div>
+      <strong>접수 완료</strong>
+      <p>곧 연락드리겠습니다.</p>
+    </div>
+  </div>
 </div>
 
 <script src="{root}assets/js/main.js" defer></script>

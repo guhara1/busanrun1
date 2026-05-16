@@ -219,3 +219,201 @@ async function loadAds() {
     injectFullyBookedNotice(config);
   }
 }
+
+/* ────────────────────────────────────────────────────────────
+   광고 문의 모달
+   ──────────────────────────────────────────────────────────── */
+
+(function () {
+  var openBtn = document.getElementById("open-ad-inquiry");
+  var overlay = document.getElementById("ad-inquiry-modal");
+  if (!openBtn || !overlay) return;
+
+  var container   = overlay.querySelector(".modal-container");
+  var closeBtn    = overlay.querySelector(".modal-close");
+  var form        = overlay.querySelector("#ad-inquiry-form");
+  var successView = overlay.querySelector(".modal-success");
+  var errorBox    = overlay.querySelector(".form-error");
+  var submitBtn   = form.querySelector(".form-submit");
+  var lastFocused = null;
+  var escHandler  = null;
+  var trapHandler = null;
+  var COOLDOWN_MS = 60 * 1000;
+  var STORAGE_KEY = "ad_inquiry_last_submit";
+
+  // 한국 전화번호: 02-XXX(X)-XXXX, 0XX-XXX(X)-XXXX (공백·하이픈 무관)
+  var PHONE_REGEX = /^0\d{1,2}-?\d{3,4}-?\d{4}$/;
+
+  openBtn.addEventListener("click", openModal);
+  closeBtn.addEventListener("click", closeModal);
+  overlay.addEventListener("click", function (e) {
+    if (e.target === overlay) closeModal();
+  });
+  form.addEventListener("submit", handleSubmit);
+
+  // 입력 시 invalid 표시 제거
+  form.querySelectorAll("input, select, textarea").forEach(function (el) {
+    el.addEventListener("input", function () {
+      var field = el.closest(".field, .field-check");
+      if (field) field.classList.remove("invalid");
+    });
+  });
+
+  function openModal() {
+    lastFocused = document.activeElement;
+    overlay.hidden = false;
+    document.documentElement.classList.add("modal-open");
+
+    // 첫 입력에 focus
+    var first = form.querySelector("select, input:not([type=hidden]):not(.honeypot), textarea");
+    if (first) setTimeout(function () { first.focus(); }, 0);
+
+    escHandler = function (e) { if (e.key === "Escape") closeModal(); };
+    document.addEventListener("keydown", escHandler);
+
+    trapHandler = function (e) {
+      if (e.key !== "Tab") return;
+      var focusables = container.querySelectorAll(
+        'button, [href], input:not([type=hidden]):not(.honeypot), select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables.length === 0) return;
+      var first = focusables[0];
+      var last  = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
+    };
+    container.addEventListener("keydown", trapHandler);
+  }
+
+  function closeModal() {
+    overlay.hidden = true;
+    document.documentElement.classList.remove("modal-open");
+    if (escHandler) document.removeEventListener("keydown", escHandler);
+    if (trapHandler) container.removeEventListener("keydown", trapHandler);
+    if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
+    // 다음 열기 위해 리셋
+    setTimeout(resetForm, 300);
+  }
+
+  function resetForm() {
+    form.hidden = false;
+    successView.hidden = true;
+    errorBox.hidden = true;
+    errorBox.textContent = "";
+    form.reset();
+    submitBtn.disabled = false;
+    submitBtn.textContent = "문의 보내기";
+    form.querySelectorAll(".invalid").forEach(function (el) { el.classList.remove("invalid"); });
+  }
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.hidden = false;
+  }
+
+  function hideError() {
+    errorBox.hidden = true;
+    errorBox.textContent = "";
+  }
+
+  function markInvalid(name) {
+    var input = form.querySelector('[name="' + name + '"]');
+    if (!input) return;
+    var field = input.closest(".field, .field-check");
+    if (field) field.classList.add("invalid");
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    hideError();
+
+    var fd = new FormData(form);
+
+    // ① 허니팟 — 봇은 조용히 성공처럼 처리
+    if (String(fd.get("website") || "").trim() !== "") {
+      showSuccessUI();
+      return;
+    }
+
+    // ② 쿨다운 (1분)
+    var last = Number(localStorage.getItem(STORAGE_KEY) || 0);
+    var elapsed = Date.now() - last;
+    if (last && elapsed < COOLDOWN_MS) {
+      var remaining = Math.ceil((COOLDOWN_MS - elapsed) / 1000);
+      showError(remaining + "초 후 다시 시도해주세요.");
+      return;
+    }
+
+    // ③ 필드 검증
+    var region   = String(fd.get("region")  || "").trim();
+    var company  = String(fd.get("company") || "").trim();
+    var phoneRaw = String(fd.get("phone")   || "").trim();
+    var phone    = phoneRaw.replace(/\s+/g, "");
+    var message  = String(fd.get("message") || "").trim();
+    var agreePol = form.elements["agree_policy"].checked;
+    var agreePri = form.elements["agree_privacy"].checked;
+
+    var errors = [];
+    if (!region)                       { errors.push("지역");          markInvalid("region"); }
+    if (company.length < 2)            { errors.push("상호명");        markInvalid("company"); }
+    if (!PHONE_REGEX.test(phone))      { errors.push("전화번호 형식"); markInvalid("phone"); }
+    if (!agreePol)                     { errors.push("광고 정책 동의"); markInvalid("agree_policy"); }
+    if (!agreePri)                     { errors.push("개인정보 동의"); markInvalid("agree_privacy"); }
+
+    if (errors.length > 0) {
+      showError("다음 항목을 확인해주세요: " + errors.join(", "));
+      return;
+    }
+
+    // ④ 전송
+    submitBtn.disabled = true;
+    submitBtn.textContent = "전송 중...";
+    var payload = {
+      region: region,
+      company: company,
+      phone: phoneRaw,
+      message: message,
+      page: location.pathname,
+      referrer: document.referrer,
+      ts: new Date().toISOString(),
+    };
+
+    try {
+      await submitInquiry(payload);
+      localStorage.setItem(STORAGE_KEY, String(Date.now()));
+      showSuccessUI();
+      setTimeout(closeModal, 3000);
+    } catch (err) {
+      if (console && console.warn) console.warn("inquiry.submit failed:", err);
+      showError("전송 실패. 잠시 후 다시 시도해주세요.");
+      submitBtn.disabled = false;
+      submitBtn.textContent = "문의 보내기";
+    }
+  }
+
+  function showSuccessUI() {
+    form.hidden = true;
+    successView.hidden = false;
+  }
+
+  async function submitInquiry(data) {
+    // 5단계에서 Cloudflare Worker URL이 정해지면 window.CONTACT_API_URL을
+    // 설정하는 인라인 <script>를 generate.py가 head에 주입하도록 교체.
+    if (typeof window !== "undefined" && window.CONTACT_API_URL) {
+      var res = await fetch(window.CONTACT_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }
+    // 임시: 콘솔에만 기록 + 800ms 시뮬레이션
+    if (console && console.log) console.log("inquiry.submit (dry_run)", data);
+    await new Promise(function (r) { setTimeout(r, 800); });
+    return { ok: true, dry_run: true };
+  }
+})();
