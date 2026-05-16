@@ -19,10 +19,19 @@ busanrun1/
 │   ├── assets/               # 빌드 시 assets/에서 복사
 │   ├── sitemap.xml
 │   └── robots.txt
-├── admin/                    # 🔵 (예정) Firebase Auth 기반 관리자 페이지
-│   └── README.md
-├── firebase/                 # 🟠 (예정) Firebase 설정 / Cloud Functions
-│   └── README.md
+├── admin/                    # 🔵 관리자 사이트 (현재: hosting 부트스트랩 페이지)
+│   ├── README.md
+│   └── dist/index.html       # firebase deploy --only hosting:admin 검증용
+├── firebase/                 # 🟠 Firebase 백엔드 (스캐폴딩 완료)
+│   ├── README.md             # 부트스트랩 가이드 (8단계)
+│   ├── firebase.json         # Hosting/Firestore/Functions/Storage/Emulator
+│   ├── .firebaserc           # 프로젝트 별칭 (REPLACE-ME)
+│   ├── firestore.rules       # 보안 규칙
+│   ├── firestore.indexes.json
+│   ├── storage.rules
+│   └── functions/            # Cloud Functions (Node 20)
+│       ├── package.json
+│       └── index.js          # healthCheck / triggerRebuild / onReviewCreated
 └── .github/workflows/pages.yml   # public/만 GitHub Pages로 배포
 ```
 

@@ -1,0 +1,13 @@
+{
+  "projects": {
+    "default": "busandalligi-REPLACE-ME"
+  },
+  "targets": {
+    "busandalligi-REPLACE-ME": {
+      "hosting": {
+        "admin": ["busandalligi-admin"]
+      }
+    }
+  },
+  "etags": {}
+}

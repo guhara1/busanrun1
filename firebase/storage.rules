@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// 부산달리기 Storage 규칙
+// 원칙:
+//   - 기본 deny
+//   - 배너/관리사 사진은 공개 읽기, 관리자만 업로드
+//   - 후기 이미지는 비로그인 업로드 허용하되 5MB 이하 이미지만, 관리자만 삭제
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+
+    match /banners/{file=**} {
+      allow read: if true;
+      allow write: if isAdmin() && isImage() && request.resource.size < 5 * 1024 * 1024;
+    }
+
+    match /managers/{file=**} {
+      allow read: if true;
+      allow write: if isAdmin() && isImage() && request.resource.size < 5 * 1024 * 1024;
+    }
+
+    match /reviews/{reviewId}/{file=**} {
+      allow read: if true;
+      allow create: if isImage() && request.resource.size < 5 * 1024 * 1024;
+      allow delete: if isAdmin();
+    }
+
+    // 명시되지 않은 모든 경로 차단
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

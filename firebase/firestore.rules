@@ -1,0 +1,61 @@
+rules_version = '2';
+
+// 부산달리기 Firestore 보안 규칙
+// 원칙:
+//   1. 기본 deny — 명시되지 않은 컬렉션/문서 접근은 모두 차단
+//   2. admins/{uid} 컬렉션에 항목이 있는 사용자만 쓰기 가능
+//   3. 공개 컬렉션은 published / active 플래그가 true인 문서만 읽기 허용
+//   4. reviews는 비로그인 사용자가 작성 가능하나 published=false로만 생성됨
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // 관리자 메타데이터 — 콘솔에서 수동 등록. 본인 문서만 읽기 가능.
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;  // Firebase Console 또는 Cloud Function으로만
+    }
+
+    // 배너 — 공개는 active=true만 읽기, 관리자는 모든 권한
+    match /banners/{bannerId} {
+      allow read: if resource.data.active == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // 일정 — 관리자 전용
+    match /schedules/{scheduleId} {
+      allow read, write: if isAdmin();
+    }
+
+    // 관리사 정보 — 공개는 active=true만 읽기 (이름/경력/자격증)
+    match /managers/{managerId} {
+      allow read: if resource.data.active == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // 후기 — 공개는 published=true만 읽기, 누구나 작성 가능(검수 전제)
+    match /reviews/{reviewId} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow create: if request.resource.data.published == false
+                    && request.resource.data.keys().hasOnly([
+                         'district_slug','dong_slug','course','stars','body','date','published'
+                       ])
+                    && request.resource.data.stars is int
+                    && request.resource.data.stars >= 1
+                    && request.resource.data.stars <= 5
+                    && request.resource.data.body.size() < 1000;
+      allow update, delete: if isAdmin();
+    }
+
+    // 감사 로그 — 함수에서만 기록, 관리자만 조회
+    match /audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;  // Cloud Functions에서만 admin SDK로 기록
+    }
+  }
+}
