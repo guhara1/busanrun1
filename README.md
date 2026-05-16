@@ -19,29 +19,19 @@ busanrun1/
 │   ├── assets/               # 빌드 시 assets/에서 복사
 │   ├── sitemap.xml
 │   └── robots.txt
-├── admin/                    # 🔵 관리자 사이트 (현재: hosting 부트스트랩 페이지)
-│   ├── README.md
-│   └── dist/index.html       # firebase deploy --only hosting:admin 검증용
-├── firebase/                 # 🟠 Firebase 백엔드 (스캐폴딩 완료)
-│   ├── README.md             # 부트스트랩 가이드 (8단계)
-│   ├── firebase.json         # Hosting/Firestore/Functions/Storage/Emulator
-│   ├── .firebaserc           # 프로젝트 별칭 (REPLACE-ME)
-│   ├── firestore.rules       # 보안 규칙
-│   ├── firestore.indexes.json
-│   ├── storage.rules
-│   └── functions/            # Cloud Functions (Node 20)
-│       ├── package.json
-│       └── index.js          # healthCheck / triggerRebuild / onReviewCreated
+├── admin/                    # ⚠️ DEPRECATED — admin/DEPRECATED.md 참고 (사용 안 함)
+├── firebase/                 # ⚠️ DEPRECATED — firebase/DEPRECATED.md 참고 (사용 안 함)
 └── .github/workflows/pages.yml   # public/만 GitHub Pages로 배포
 ```
 
-세 영역의 역할:
+현재 운영 구조:
 
-| 폴더 | 역할 | 배포처(예정) |
+| 폴더 | 역할 | 배포처 |
 |---|---|---|
 | `public/` | 일반 사용자에게 노출되는 정적 HTML | GitHub Pages |
-| `admin/` | 운영자만 접근하는 관리 콘솔(배너·일정·후기 관리) | Firebase Hosting (서브도메인) |
-| `firebase/` | Firestore 규칙·Cloud Functions·`firebase.json` | Firebase 프로젝트 |
+| `data/ads.json` | 광고 데이터 (엑셀에서 변환) | — |
+| `worker/` (예정) | 광고 문의 → 텔레그램 알림 백엔드 | Cloudflare Workers |
+| `admin/`, `firebase/` | **사용 중단**. 향후 재도입 가능성을 위해 자리만 유지 | — |
 
 ## URL 컨벤션
 
