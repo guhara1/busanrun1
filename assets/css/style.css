@@ -872,6 +872,59 @@ ul.topic-list li:hover a::after {
   color: var(--accent);
   transform: translateX(2px);
 }
+
+/* Topic grid — 홈 롱테일 내부링크 칩 그리드 */
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.topic-chip {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 15px 18px;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.95rem; font-weight: 500; line-height: 1.4;
+  transition: all .15s;
+}
+.topic-chip .arrow { color: var(--text-dim); flex-shrink: 0; transition: transform .15s, color .15s; }
+.topic-chip:hover {
+  border-color: var(--accent); border-left-color: var(--accent);
+  background: var(--bg-2); transform: translateY(-2px);
+}
+.topic-chip:hover .arrow { color: var(--accent); transform: translateX(3px); }
+
+/* Rating band — 홈 이용자 평점 요약 */
+.rating-band {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 24px 36px;
+  padding: 28px 30px;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 16px;
+}
+.rating-score { text-align: center; min-width: 150px; }
+.rating-score .rs-num {
+  display: block; font-size: 3.4rem; font-weight: 800; line-height: 1; color: var(--accent);
+}
+.rating-score .rs-stars {
+  display: block; font-size: 1.25rem; letter-spacing: 3px; color: var(--accent-2, var(--accent)); margin-top: 8px;
+}
+.rating-score .rs-sub { display: block; font-size: 0.82rem; color: var(--text-mute); margin-top: 8px; }
+.rating-points {
+  flex: 1; min-width: 260px; list-style: none; padding: 0; margin: 0;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.rating-points li {
+  font-size: 0.95rem; color: var(--text-dim); line-height: 1.6;
+  padding-left: 2px;
+}
+.rating-points .rp-star { color: var(--accent); margin-right: 8px; letter-spacing: 1px; font-size: 0.86rem; }
 /* 사이드바 안에서는 폰트 살짝 축소 */
 .sidebar ul.topic-list li a { font-size: 0.88rem; padding: 10px 12px; }
 
